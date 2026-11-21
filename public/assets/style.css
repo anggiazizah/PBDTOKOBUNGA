@@ -1,0 +1,503 @@
+/* =====================================================================
+   TOKO BUNGA - tema ungu (anggrek + daun), navbar atas bergerigi
+   Pengganti public/assets/style.css. Semua nama class lama tetap dipakai.
+   ===================================================================== */
+
+:root {
+    --plum:        #3b2160;   /* sidebar */
+    --plum-hover:  #4d2f7a;
+    --orchid:      #7a46b5;   /* tombol utama, fokus */
+    --orchid-dark: #66379c;
+    --petal:       #f4ecfb;   /* permukaan tipis: kepala tabel, badge */
+    --mist:        #faf7fd;   /* latar halaman */
+    --line:        #e4d8f1;
+    --line-strong: #cdbbe3;
+    --ink:         #2b1b44;   /* teks utama */
+    --ink-soft:    #6b5a85;   /* teks sekunder */
+    --leaf:        #2b7a55;   /* positif: aktif, selesai, terima */
+    --leaf-dark:   #236446;
+    --leaf-tint:   #e1f3e9;
+    --rose:        #b83a56;   /* bahaya: hapus */
+    --rose-tint:   #fbe6ea;
+
+    --font-body:    "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--mist);
+    color: var(--ink);
+    font: 400 0.95rem/1.55 var(--font-body);
+    font-variant-numeric: tabular-nums;
+}
+
+a { color: var(--orchid-dark); }
+
+:focus-visible {
+    outline: 2px solid var(--orchid);
+    outline-offset: 2px;
+}
+
+/* ── Navbar atas, dengan tepi bergerigi seperti tenda toko bunga ── */
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.35rem;
+    margin-bottom: 14px;           /* ruang untuk tepi bergerigi */
+    padding: 0.7rem clamp(1rem, 3vw, 2.5rem);
+    background: var(--plum);
+    color: #fff;
+}
+
+nav::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: radial-gradient(circle at 12px 0, var(--plum) 12px, transparent 12.5px) 0 0 / 24px 12px repeat-x;
+    pointer-events: none;
+}
+
+nav strong {
+    margin-right: 0.75rem;
+    font: 400 1.4rem/1.2 var(--font-display);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+nav a {
+    padding: 0.4rem 0.62rem;
+    border-radius: 999px;
+    color: #d9c8f0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+
+nav a:hover {
+    background: var(--plum-hover);
+    color: #fff;
+}
+
+nav a.aktif {
+    background: #fff;
+    color: var(--plum);
+    font-weight: 700;
+}
+
+nav :focus-visible { outline-color: #fff; }
+
+nav .kanan {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+    color: #cdb9e8;
+    font-size: 0.88rem;
+    white-space: nowrap;
+}
+
+nav .kanan form { margin: 0; }
+
+nav .kanan .btn {
+    padding: 0.3rem 0.8rem;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.85rem;
+}
+
+nav .kanan .btn:hover {
+    background: #fff;
+    color: var(--plum);
+}
+
+/* ── Merek "Toko Bunga": bunga kecil + papan nama dua tingkat ── */
+.merek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.merek-bunga {
+    flex: none;
+    width: 2.35rem;
+    height: 2.35rem;
+    transition: transform 0.5s ease;
+}
+
+.merek:hover .merek-bunga { transform: rotate(36deg); }
+
+.merek-teks {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.merek-kecil {
+    margin: 0 0 0.12rem 0.1rem;
+    color: #cdb4ec;
+    font: italic 400 0.82rem/1 var(--font-display);
+    letter-spacing: 0.14em;
+}
+
+.merek-besar {
+    font: 400 1.6rem/1 var(--font-display);
+    letter-spacing: 0.005em;
+}
+
+/* di halaman masuk / daftar, di atas kartu, di atas latar terang */
+.merek-tengah {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.4rem;
+    color: var(--plum);
+}
+
+.merek-tengah .merek-kecil { color: var(--ink-soft); }
+.merek-tengah .merek-besar { font-size: 1.9rem; }
+.merek-tengah .merek-bunga { width: 2.8rem; height: 2.8rem; }
+.merek-tengah .merek-bunga g g { fill: #e3cbf7; stroke: #8f5ac8; }
+
+/* ── Isi halaman ── */
+main {
+    width: 100%;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 1.6rem clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+main.auth-page {
+    max-width: 26rem;
+    margin-top: 9vh;
+    padding-top: 0;
+}
+
+main.auth-page .card {
+    padding: 1.8rem;
+    border-top: 4px solid var(--orchid);
+}
+
+h1 {
+    margin: 0 0 1.4rem;
+    color: var(--plum);
+    font: 400 1.85rem/1.2 var(--font-display);
+    letter-spacing: -0.005em;
+}
+
+h2 {
+    margin: 2rem 0 0.7rem;
+    color: var(--plum);
+    font: 400 1.2rem/1.3 var(--font-display);
+}
+
+/* ── Tabel ── */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+th,
+td {
+    padding: 0.7rem 0.95rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    background: var(--petal);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+tbody tr:hover td { background: #fcfaff; }
+
+tfoot td {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    background: #fff;
+    border-bottom: 0;
+}
+
+tfoot tr:first-child td { border-top: 1px solid var(--line-strong); padding-top: 0.7rem; }
+
+tfoot tr:last-child td {
+    padding-bottom: 0.7rem;
+    background: var(--petal);
+}
+
+td.aksi,
+th.aksi { text-align: right; }
+
+.aksi { white-space: nowrap; }
+.aksi form { display: inline; }
+.aksi .btn { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+
+.kanan-teks { text-align: right; }
+
+/* ── Tombol ── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--orchid);
+    color: #fff;
+    font: 600 0.9rem/1.3 var(--font-body);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:hover { background: var(--orchid-dark); }
+
+.btn.abu {
+    background: #fff;
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+.btn.abu:hover { background: var(--petal); }
+
+.btn.merah {
+    background: #fff;
+    border-color: #efc3cc;
+    color: var(--rose);
+}
+.btn.merah:hover {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+}
+
+.btn.hijau { background: var(--leaf); }
+.btn.hijau:hover { background: var(--leaf-dark); }
+
+.btn:disabled,
+.btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ── Kartu ── */
+.card {
+    margin-bottom: 1.25rem;
+    padding: 1.1rem 1.3rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.card p { margin: 0 0 0.9rem; }
+.card > :last-child { margin-bottom: 0; }
+
+/* ── Form ── */
+label {
+    display: block;
+    margin: 0.9rem 0 0.3rem;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+label:first-child { margin-top: 0; }
+
+input,
+select {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    color: var(--ink);
+    font: inherit;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--orchid);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(122, 70, 181, 0.2);
+}
+
+input::placeholder { color: #9a8bb0; }
+
+.card form { max-width: 28rem; }
+main.auth-page .card form { max-width: none; }
+.card form p:last-child { margin-top: 1.3rem; display: flex; gap: 0.5rem; }
+
+input[type="checkbox"].cb-row,
+input[type="checkbox"].cb-semua {
+    width: auto;
+    cursor: pointer;
+    accent-color: var(--orchid);
+}
+
+input.qty {
+    width: 5.5rem;
+    padding: 0.35rem 0.6rem;
+    text-align: right;
+}
+
+/* ── Pesan ── */
+.flash {
+    margin-bottom: 1.25rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid;
+    border-left-width: 4px;
+    border-radius: 10px;
+}
+
+.flash.ok {
+    background: var(--leaf-tint);
+    border-color: #a9d8bd;
+    color: #14532d;
+}
+
+.flash.err {
+    background: var(--rose-tint);
+    border-color: #efb4c0;
+    color: #7a1f33;
+}
+
+/* ── Badge status ── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.12rem 0.65rem 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: var(--petal);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge.on {
+    background: var(--leaf-tint);
+    color: #14532d;
+}
+
+/* ── Bar atas tabel & hapus massal ── */
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--ink-soft);
+}
+
+.bar label {
+    display: inline-block;
+    margin: 0 0.5rem 0 0;
+}
+
+.bar select {
+    width: auto;
+    min-width: 14rem;
+}
+
+.toolbar-massal {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.55rem 0.9rem;
+    background: var(--petal);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.toolbar-massal.aktif { display: flex; }
+
+.toolbar-massal form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.toolbar-massal .btn.merah {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+}
+.toolbar-massal .btn.merah:hover { background: #9d2f48; }
+
+th.cb,
+td.cb {
+    width: 2.5rem;
+    padding-left: 0.6rem;
+    padding-right: 0.4rem;
+    text-align: center;
+}
+
+/* ── Layar kecil ── */
+@media (max-width: 860px) {
+    nav {
+        position: static;   /* di HP tidak menempel, supaya layar tidak habis oleh menu */
+        padding: 0.6rem 0.75rem;
+    }
+
+    nav strong {
+        flex: 1 0 100%;
+        margin: 0 0 0.2rem;
+        font-size: 1.25rem;
+    }
+
+    nav .kanan {
+        flex: 1 0 100%;
+        justify-content: flex-end;
+        margin-top: 0.3rem;
+    }
+
+    main { padding-top: 1.2rem; }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    th,
+    td { white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

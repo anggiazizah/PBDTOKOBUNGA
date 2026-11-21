@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Repositories;
+
+use Illuminate\Support\Facades\DB;
+
+class UserRepository extends MasterRepository
+{
+    protected string $table      = 'user';
+    protected string $view       = 'v_user_role';
+    protected string $primaryKey = 'iduser';
+    protected array $fields      = ['username', 'password', 'idrole'];
+
+    // find() sengaja memilih kolom satu per satu; v_user_role pun tidak membawa hash password.
+    public function find(int $id): ?object
+    {
+        $rows = DB::select(
+            'SELECT iduser, username, idrole FROM v_user_role WHERE iduser = ?',
+            [$id]
+        );
+
+        return $rows[0] ?? null;
+    }
+
+    public function roles(): array
+    {
+        return DB::select('SELECT * FROM v_role ORDER BY nama_role');
+    }
+
+    // Password kosong saat ubah = password lama tidak diganti.
+    public function saveUser(int $id, string $username, string $password, int $roleId): void
+    {
+        $values = ['username' => $username, 'idrole' => $roleId];
+
+        if ($password !== '') {
+            $values['password'] = password_hash($password, PASSWORD_BCRYPT);
+        }
+
+        $this->save($id, $values);
+    }
+}

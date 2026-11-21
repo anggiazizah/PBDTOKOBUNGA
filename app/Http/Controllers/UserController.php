@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Repositories\UserRepository;
+use App\Support\DbError;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+
+class UserController extends Controller
+{
+    private const ENTITY = 'User';
+
+    public function index(Request $request, UserRepository $repository)
+    {
+        $judul = 'User';
+        $edit  = $request->filled('edit') ? $repository->find((int) $request->query('edit')) : null;
+        $form  = $request->has('tambah') || $edit !== null;
+        $rows  = $repository->all();
+        $roles = $repository->roles();
+
+        return view('user', compact('judul', 'edit', 'form', 'rows', 'roles'));
+    }
+
+    public function aksi(Request $request, UserRepository $repository)
+    {
+        $saya = (int) session('user.iduser', 0);
+
+        try {
+            $aksi = $request->input('aksi');
+
+            if ($aksi === 'simpan') {
+                $id       = (int) $request->input('iduser', 0);
+                $username = trim((string) $request->input('username', ''));
+                $roleId   = (int) $request->input('idrole', 0);
+                $password = (string) $request->input('password', '');
+
+                if ($username === '' || $roleId <= 0) {
+                    throw new \RuntimeException('Username dan role wajib diisi.');
+                }
+                if ($id === 0 && strlen($password) < 6) {
+                    throw new \RuntimeException('Password minimal 6 karakter.');
+                }
+
+                $repository->saveUser($id, $username, $password, $roleId);
+                session()->flash('ok', self::ENTITY . ($id > 0 ? ' diperbarui.' : ' ditambahkan.'));
+            } elseif ($aksi === 'hapus') {
+                $id = (int) $request->input('iduser', 0);
+                if ($id === $saya) {
+                    throw new \RuntimeException('Tidak bisa menghapus akun yang sedang dipakai.');
+                }
+                $repository->delete($id);
+                session()->flash('ok', self::ENTITY . ' dihapus.');
+            } elseif ($aksi === 'hapus_massal') {
+                // akun yang sedang dipakai tidak ikut terhapus
+                $ids    = array_filter((array) $request->input('ids', []), fn ($i) => (int) $i !== $saya);
+                $jumlah = $repository->deleteMany($ids);
+                session()->flash('ok', $jumlah . ' ' . self::ENTITY . ' dihapus.');
+            }
+        } catch (QueryException $e) {
+            session()->flash('err', DbError::pesan($e, self::ENTITY));
+        } catch (\RuntimeException $e) {
+            session()->flash('err', $e->getMessage());
+        }
+
+        return redirect('user');
+    }
+}
