@@ -1,15 +1,16 @@
 <?php
 
 return [
-    'belanja'    => ['Belanja', ['Pembeli', 'Kasir']],
-    'riwayat'    => ['Riwayat', ['Pembeli', 'Kasir', 'Owner', 'Admin']],
+    'dashboard'  => ['Beranda', ['Admin']],
+    'belanja'    => ['Belanja', ['Pembeli']],
+    'riwayat'    => ['Riwayat', ['Pembeli', 'Admin']],
     'satuan'     => ['Satuan', ['Admin']],
     'role'       => ['Role', ['Admin']],
     'user'       => ['User', ['Admin']],
-    'vendor'     => ['Vendor', ['Admin', 'Gudang']],
-    'barang'     => ['Barang', ['Admin', 'Gudang']],
-    'pengadaan'  => ['Pengadaan', ['Admin', 'Gudang']],
-    'penerimaan' => ['Penerimaan', ['Admin', 'Gudang']],
-    'kartu-stok' => ['Kartu Stok', ['Admin', 'Gudang', 'Owner']],
-    'margin'     => ['Margin Penjualan', ['Admin', 'Owner']],
+    'vendor'     => ['Vendor', ['Admin']],
+    'barang'     => ['Barang', ['Admin']],
+    'pengadaan'  => ['Pengadaan', ['Admin']],
+    'penerimaan' => ['Penerimaan', ['Admin']],
+    'kartu-stok' => ['Kartu Stok', ['Admin']],
+    'margin'     => ['Margin Penjualan', ['Admin']],
 ];

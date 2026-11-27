@@ -25,4 +25,14 @@ class AuthRepository
             [$username, password_hash($password, PASSWORD_BCRYPT), (int) $roles[0]->idrole]
         );
     }
+
+    public function findById(int $id): ?object
+{
+    $rows = DB::select(
+        'SELECT iduser, username, nama_role FROM v_user_role WHERE iduser = ?',
+        [$id]
+    );
+
+    return $rows[0] ?? null;
+}
 }

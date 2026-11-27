@@ -36,7 +36,7 @@
             <p><button class="btn">Daftar</button></p>
         </form>
 
-        <p>Sudah punya akun? <a href="{{ url('login') }}">Masuk</a></p>
+        <p>Sudah punya akun? <a href="{{ url('/') }}">Masuk</a></p>
     </div>
 </main>
 </body>

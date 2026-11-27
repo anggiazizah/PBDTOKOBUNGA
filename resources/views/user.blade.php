@@ -3,6 +3,11 @@
 @section('judul', $judul)
 
 @section('content')
+@php
+    $saya = session('user.iduser');
+    $diriSendiri = $edit !== null && $edit->iduser == $saya;
+@endphp
+
 @if ($form)
     <div class="card">
         <form method="post" action="{{ url('user') }}">
@@ -20,13 +25,17 @@
                    placeholder="{{ $edit !== null ? 'Kosongkan bila tidak diganti' : 'Minimal 6 karakter' }}">
 
             <label for="idrole">Role</label>
-            <select id="idrole" name="idrole" required>
+            <select id="idrole" name="idrole" required @disabled($diriSendiri)>
                 @foreach ($roles as $role)
                     <option value="{{ $role->idrole }}" @selected(($edit->idrole ?? 0) == $role->idrole)>
                         {{ $role->nama_role }}
                     </option>
                 @endforeach
             </select>
+            @if ($diriSendiri)
+                <input type="hidden" name="idrole" value="{{ $edit->idrole }}">
+                <small>Role akun sendiri tidak bisa diubah.</small>
+            @endif
 
             <p>
                 <button class="btn">Simpan</button>
@@ -71,12 +80,14 @@
                 <td>{{ $row->nama_role }}</td>
                 <td class="aksi">
                     <a class="btn abu" href="{{ url('user') }}?edit={{ $row->iduser }}">Ubah</a>
-                    <form method="post" action="{{ url('user') }}" onsubmit="return confirm('Hapus user ini?')">
-                        @csrf
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="iduser" value="{{ $row->iduser }}">
-                        <button class="btn merah">Hapus</button>
-                    </form>
+                    @if ($row->iduser != $saya)
+                        <form method="post" action="{{ url('user') }}" onsubmit="return confirm('Hapus user ini?')">
+                            @csrf
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="iduser" value="{{ $row->iduser }}">
+                            <button class="btn merah">Hapus</button>
+                        </form>
+                    @endif
                 </td>
             </tr>
         @endforeach

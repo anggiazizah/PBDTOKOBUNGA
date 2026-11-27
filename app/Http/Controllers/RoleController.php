@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 class RoleController extends Controller
 {
     private const ENTITY = 'Role';
+    private const INTI   = ['Admin', 'Pembeli'];   // role yang dipakai sistem
 
     public function index(Request $request, RoleRepository $repository)
     {
@@ -31,13 +32,26 @@ class RoleController extends Controller
                 if ($nama === '') {
                     throw new \RuntimeException('Nama role wajib diisi.');
                 }
+
+                // BARU: role inti tidak boleh diganti namanya
+                if ($id > 0) {
+                    $lama = $repository->find($id);
+                    if ($lama && in_array($lama->nama_role, self::INTI, true) && $lama->nama_role !== $nama) {
+                        throw new \RuntimeException("Role {$lama->nama_role} dipakai sistem dan tidak boleh diganti namanya.");
+                    }
+                }
+
                 $repository->save($id, ['nama_role' => $nama]);
                 session()->flash('ok', self::ENTITY . ($id > 0 ? ' diperbarui.' : ' ditambahkan.'));
             } elseif ($aksi === 'hapus') {
-                $repository->delete((int) $request->input('idrole', 0));
+                $id = (int) $request->input('idrole', 0);
+                $this->tolakJikaInti([$id], $repository);          // BARU
+                $repository->delete($id);
                 session()->flash('ok', self::ENTITY . ' dihapus.');
             } elseif ($aksi === 'hapus_massal') {
-                $jumlah = $repository->deleteMany((array) $request->input('ids', []));
+                $ids = (array) $request->input('ids', []);
+                $this->tolakJikaInti($ids, $repository);           // BARU
+                $jumlah = $repository->deleteMany($ids);
                 session()->flash('ok', $jumlah . ' ' . self::ENTITY . ' dihapus.');
             }
         } catch (QueryException $e) {
@@ -47,5 +61,16 @@ class RoleController extends Controller
         }
 
         return redirect('role');
+    }
+
+    private function tolakJikaInti(array $ids, RoleRepository $repository): void
+    {
+        $ids = array_map('intval', $ids);
+
+        foreach ($repository->all() as $r) {
+            if (in_array((int) $r->idrole, $ids, true) && in_array($r->nama_role, self::INTI, true)) {
+                throw new \RuntimeException("Role {$r->nama_role} dipakai sistem dan tidak boleh dihapus.");
+            }
+        }
     }
 }

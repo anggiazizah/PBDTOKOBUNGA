@@ -10,6 +10,10 @@ class AuthController extends Controller
 {
     public function form()
     {
+        if (session()->has('user')) {
+            return redirect('/dashboard');
+        }
+
         return view('auth.login');
     }
 
@@ -28,20 +32,20 @@ class AuthController extends Controller
             'role'     => $user->nama_role,
         ]);
 
-        return redirect('/');
+        return redirect('/dashboard');
     }
 
     public function logout(Request $request)
     {
         $request->session()->flush();
 
-        return redirect('/login');
+        return redirect('/');
     }
 
-        public function formRegister()
+    public function formRegister()
     {
         if (session()->has('user')) {
-            return redirect('/');
+            return redirect('/dashboard');
         }
 
         return view('auth.register');
@@ -50,19 +54,19 @@ class AuthController extends Controller
     public function register(Request $request, AuthRepository $auth)
     {
         if (session()->has('user')) {
-            return redirect('/');
+            return redirect('/dashboard');
         }
 
-        $username  = trim((string) $request->input('username'));
-        $password  = (string) $request->input('password');
+        $username   = trim((string) $request->input('username'));
+        $password   = (string) $request->input('password');
         $konfirmasi = (string) $request->input('password2');
 
         try {
             if (!preg_match('/^[A-Za-z0-9_.]{3,45}$/', $username)) {
                 throw new \RuntimeException('Username 3-45 karakter: huruf, angka, titik, atau garis bawah.');
             }
-            if (strlen($password) < 6) {
-                throw new \RuntimeException('Password minimal 6 karakter.');
+            if (strlen($password) > 72) {
+            throw new \RuntimeException('Password maksimal 72 karakter.');
             }
             if ($password !== $konfirmasi) {
                 throw new \RuntimeException('Konfirmasi password tidak sama.');
@@ -71,7 +75,7 @@ class AuthController extends Controller
             $auth->registerBuyer($username, $password);
             session()->flash('ok', 'Registrasi berhasil. Silakan masuk.');
 
-            return redirect('/login');
+            return redirect('/');
         } catch (QueryException $e) {
             $pesan = ($e->errorInfo[1] ?? 0) == 1062
                 ? 'Username sudah dipakai.'

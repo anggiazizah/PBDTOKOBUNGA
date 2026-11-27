@@ -77,7 +77,9 @@
                         </form>
                     @endif
 
+                    @if (!$row->status)
                     <a class="btn abu" href="{{ url('margin') }}?edit={{ $row->idmargin_penjualan }}">Ubah</a>
+                    @endif
 
                     <form method="post" action="{{ url('margin') }}" onsubmit="return confirm('Hapus margin ini?')">
                         @csrf

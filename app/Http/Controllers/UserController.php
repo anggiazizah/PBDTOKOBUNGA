@@ -38,8 +38,16 @@ class UserController extends Controller
                 if ($username === '' || $roleId <= 0) {
                     throw new \RuntimeException('Username dan role wajib diisi.');
                 }
-                if ($id === 0 && strlen($password) < 6) {
-                    throw new \RuntimeException('Password minimal 6 karakter.');
+                if (strlen($password) > 72) {
+                throw new \RuntimeException('Password maksimal 72 karakter.');
+                }
+
+                // BARU: Admin tidak boleh mengubah role akunnya sendiri
+                if ($id > 0 && $id === $saya) {
+                    $sekarang = $repository->find($id);
+                    if ($sekarang && (int) $sekarang->idrole !== $roleId) {
+                        throw new \RuntimeException('Tidak bisa mengubah role akun yang sedang dipakai.');
+                    }
                 }
 
                 $repository->saveUser($id, $username, $password, $roleId);

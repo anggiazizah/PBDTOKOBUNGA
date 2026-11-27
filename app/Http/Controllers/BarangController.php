@@ -54,6 +54,18 @@ class BarangController extends Controller
                     throw new \RuntimeException('Harga harus bilangan bulat >= 0.');
                 }
 
+                // BARU: status hanya boleh 0 atau 1
+                if (! in_array($status, [0, 1], true)) {
+                    throw new \RuntimeException('Status harus Aktif atau Nonaktif.');
+                }
+
+                // BARU: satuan harus yang aktif (kecuali satuan lama barang ini saat diedit)
+                $aktif = array_map(fn ($u) => (int) $u->idsatuan, $repository->activeUnits());
+                $lama  = $id > 0 ? (int) ($repository->find($id)->idsatuan ?? 0) : 0;
+                if (! in_array($idsatuan, $aktif, true) && $idsatuan !== $lama) {
+                    throw new \RuntimeException('Satuan tidak valid atau sudah nonaktif.');
+                }
+
                 $repository->save($id, [
                     'jenis'    => $jenis,
                     'nama'     => $nama,

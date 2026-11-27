@@ -15,9 +15,8 @@
     </div>
 @endif
 
-<form method="post" action="{{ url('belanja') }}">
+<form method="post" action="{{ url('belanja') }}" id="form-belanja">
     @csrf
-
     <table>
         <thead>
             <tr>
@@ -56,7 +55,32 @@
     </table>
 
     <p>
-        <button class="btn" @disabled($margin === null)>Beli</button>
+    <button class="btn" id="btn-beli" @disabled($margin === null)>Beli</button>
     </p>
 </form>
+
+<script>
+(function () {
+    const form = document.getElementById('form-belanja');
+    const btn  = document.getElementById('btn-beli');
+    const bolehBeli = !btn.disabled;   // false kalau belum ada margin aktif
+
+    form.addEventListener('submit', function (e) {
+        if (btn.disabled) {            // klik kedua dibuang
+            e.preventDefault();
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Memproses...';
+    });
+
+    // kalau user menekan tombol Back, jangan biarkan tombol macet
+    window.addEventListener('pageshow', function () {
+        if (bolehBeli) {
+            btn.disabled = false;
+            btn.textContent = 'Beli';
+        }
+    });
+})();
+</script>
 @endsection

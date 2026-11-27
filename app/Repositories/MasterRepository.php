@@ -55,4 +55,23 @@ abstract class MasterRepository
 
         return DB::delete("DELETE FROM {$this->table} WHERE {$this->primaryKey} IN ($tanda)", $ids);
     }
+
+    public function saveMargin(int $id, float $persen, int $userId): void
+{
+    // BARU: margin yang sedang aktif tidak boleh diubah
+    if ($id > 0) {
+        $row = $this->find($id);
+        if ((int) ($row->status ?? 0) === 1) {
+            throw new \RuntimeException('Margin yang sedang aktif tidak boleh diubah. Buat margin baru lalu aktifkan.');
+        }
+    }
+
+    $values = ['persen' => $persen, 'iduser' => $userId];
+
+    if ($id === 0) {
+        $values['status'] = 0;
+    }
+
+    $this->save($id, $values);
+}
 }

@@ -23,8 +23,8 @@
             <div class="flash err">{{ session('err') }}</div>
         @endif
 
-        <form method="post" action="{{ url('login') }}">
-            @csrf
+            <form method="post" action="{{ url('/') }}">
+                @csrf
             <label for="username">Username</label>
             <input id="username" name="username" required autofocus>
 

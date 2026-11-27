@@ -9,7 +9,7 @@ class DashboardController extends Controller
     public function index(DashboardRepository $repository)
     {
         // sama seperti app lama: pembeli dan kasir langsung ke halaman belanja
-        if (in_array(session('user.role'), ['Pembeli', 'Kasir'], true)) {
+        if (in_array(session('user.role'), ['Pembeli'], true)) {
             return redirect('belanja');
         }
 
