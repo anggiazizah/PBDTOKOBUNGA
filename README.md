@@ -21,6 +21,6 @@ PHP 8.3 atau lebih baru, Composer, MySQL.
 |   Role  | Username | Password  |
 |---------|----------|-----------|
 | Admin   |   admin  |  admin123 |
-| Pembeli |  pembeli |  12345678 |
+| Pembeli |    yuli  |  12345678 |
 
 Akun baru yang mendaftar lewat halaman Daftar otomatis menjadi Pembeli.
