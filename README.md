@@ -18,9 +18,9 @@ PHP 8.3 atau lebih baru, Composer, MySQL.
 5. Buka `http://127.0.0.1:8000`.
 
 ## Akun uji
-|   Role  | Username |        Password         |
-|---------|----------|-------------------------|
-| Admin   |   admin  |  [password akun admin]  |
-| Pembeli |  pembeli | [password akun pembeli] |
+|   Role  | Username | Password  |
+|---------|----------|-----------|
+| Admin   |   admin  |  admin123 |
+| Pembeli |  pembeli |  12345678 |
 
 Akun baru yang mendaftar lewat halaman Daftar otomatis menjadi Pembeli.
