@@ -433,7 +433,7 @@ CREATE TABLE `margin_penjualan` (
 
 LOCK TABLES `margin_penjualan` WRITE;
 /*!40000 ALTER TABLE `margin_penjualan` DISABLE KEYS */;
-INSERT INTO `margin_penjualan` (`idmargin_penjualan`, `created_at`, `persen`, `status`, `iduser`, `updated_at`) VALUES (1,'2026-11-05 11:01:02',10,0,1,'2026-11-05 11:01:02'),(2,'2026-11-05 11:01:02',20,0,1,'2026-11-21 03:41:10'),(3,'2026-11-05 11:01:02',30,1,1,'2026-11-27 22:37:44'),(4,'2026-11-05 11:01:02',40,0,1,'2026-11-05 11:01:02'),(5,'2026-11-05 11:01:02',50,0,1,'2026-11-27 22:34:44');
+INSERT INTO `margin_penjualan` (`idmargin_penjualan`, `created_at`, `persen`, `status`, `iduser`, `updated_at`) VALUES (1,'2026-11-05 11:01:02',10,0,1,'2026-11-05 11:01:02'),(2,'2026-11-05 11:01:02',20,1,1,'2026-11-30 09:46:38'),(3,'2026-11-05 11:01:02',30,0,1,'2026-11-30 09:46:38'),(4,'2026-11-05 11:01:02',40,0,1,'2026-11-05 11:01:02'),(5,'2026-11-05 11:01:02',50,0,1,'2026-11-27 22:34:44');
 /*!40000 ALTER TABLE `margin_penjualan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1183,6 +1183,49 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_aktifkan_margin` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_aktifkan_margin`(
+IN p_idmargin INT, 
+IN p_iduser INT)
+BEGIN
+    DECLARE v_ada INT DEFAULT 0;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT COUNT(*) INTO v_ada
+      FROM margin_penjualan
+     WHERE idmargin_penjualan = p_idmargin
+       FOR UPDATE;
+    IF v_ada = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Margin tidak ditemukan.';
+    END IF;
+
+    UPDATE margin_penjualan SET status = 0 WHERE status = 1;
+    UPDATE margin_penjualan
+       SET status = 1, iduser = p_iduser
+     WHERE idmargin_penjualan = p_idmargin;
+
+    COMMIT;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `sp_batalkan_pengadaan` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -1898,4 +1941,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-30 16:37:23
+-- Dump completed on 2026-11-30 16:48:07
