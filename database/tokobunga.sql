@@ -1,13 +1,13 @@
--- MySQL dump 10.13  Distrib 8.0.30, for Win64 (x86_64)
+-- MySQL dump 10.13  Distrib 8.0.45, for Win64 (x86_64)
 --
--- Host: localhost    Database: tokobunga
+-- Host: 127.0.0.1    Database: tokobunga
 -- ------------------------------------------------------
 -- Server version	8.0.30
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8mb4 */;
+/*!50503 SET NAMES utf8 */;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
@@ -65,7 +65,7 @@ CREATE TABLE `detail_penerimaan` (
   KEY `fk_dpener_barang` (`barang_idbarang`),
   CONSTRAINT `fk_dpener_barang` FOREIGN KEY (`barang_idbarang`) REFERENCES `barang` (`idbarang`),
   CONSTRAINT `fk_dpener_penerimaan` FOREIGN KEY (`idpenerimaan`) REFERENCES `penerimaan` (`idpenerimaan`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -74,7 +74,7 @@ CREATE TABLE `detail_penerimaan` (
 
 LOCK TABLES `detail_penerimaan` WRITE;
 /*!40000 ALTER TABLE `detail_penerimaan` DISABLE KEYS */;
-INSERT INTO `detail_penerimaan` VALUES (1,1,6,10,30000,300000),(2,2,1,50,8000,400000),(3,2,2,50,15000,750000),(4,2,3,50,25000,1250000),(5,2,4,36,20000,720000),(6,2,5,50,5000,250000),(7,2,6,50,30000,1500000),(8,2,7,50,3000,150000),(9,3,3,10,25000,250000),(10,4,3,3,25000,75000),(11,5,4,20,20000,400000),(12,6,3,60,25000,1500000),(13,7,6,5,30000,150000),(14,7,7,5,3000,15000),(16,8,7,5,3000,15000),(17,9,4,30,20000,600000),(18,10,3,20,25000,500000);
+INSERT INTO `detail_penerimaan` VALUES (1,1,6,10,30000,300000),(2,2,1,50,8000,400000),(3,2,2,50,15000,750000),(4,2,3,50,25000,1250000),(5,2,4,36,20000,720000),(6,2,5,50,5000,250000),(7,2,6,50,30000,1500000),(8,2,7,50,3000,150000),(9,3,3,10,25000,250000),(10,4,3,3,25000,75000),(11,5,4,20,20000,400000),(12,6,3,60,25000,1500000),(13,7,6,5,30000,150000),(14,7,7,5,3000,15000),(16,8,7,5,3000,15000),(17,9,4,30,20000,600000),(18,10,3,20,25000,500000),(19,11,6,15,30000,450000),(20,11,42,25,45000,1125000),(22,12,42,25,45000,1125000),(23,13,3,15,25000,375000),(24,13,6,10,30000,300000),(26,14,3,10,25000,250000),(27,14,6,10,30000,300000);
 /*!40000 ALTER TABLE `detail_penerimaan` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -91,23 +91,6 @@ DELIMITER ;;
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Jumlah penerimaan harus lebih dari 0.';
     END IF;
     SET NEW.sub_total_terima = NEW.harga_satuan_terima * NEW.jumlah_terima;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penerimaan_ai` AFTER INSERT ON `detail_penerimaan` FOR EACH ROW BEGIN
-    CALL sp_catat_kartu_stok(NEW.barang_idbarang, 'P', NEW.jumlah_terima, 0, NEW.idpenerimaan);
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -145,6 +128,31 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penerimaan_ai` AFTER INSERT ON `detail_penerimaan` FOR EACH ROW BEGIN
+    DECLARE v_lama INT DEFAULT 0;
+
+    SELECT stock INTO v_lama FROM kartu_stok
+     WHERE idbarang = NEW.barang_idbarang
+     ORDER BY created_at DESC, idkartu_stok DESC
+     LIMIT 1 FOR UPDATE;
+
+    INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, stock, idtransaksi, idbarang)
+    VALUES ('P', NEW.jumlah_terima, 0, v_lama + NEW.jumlah_terima, NEW.idpenerimaan, NEW.barang_idbarang);
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `detail_pengadaan`
@@ -165,7 +173,7 @@ CREATE TABLE `detail_pengadaan` (
   KEY `fk_dpeng_pengadaan` (`idpengadaan`),
   CONSTRAINT `fk_dpeng_barang` FOREIGN KEY (`idbarang`) REFERENCES `barang` (`idbarang`),
   CONSTRAINT `fk_dpeng_pengadaan` FOREIGN KEY (`idpengadaan`) REFERENCES `pengadaan` (`idpengadaan`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -174,7 +182,7 @@ CREATE TABLE `detail_pengadaan` (
 
 LOCK TABLES `detail_pengadaan` WRITE;
 /*!40000 ALTER TABLE `detail_pengadaan` DISABLE KEYS */;
-INSERT INTO `detail_pengadaan` VALUES (1,30000,10,300000,6,1),(2,8000,50,400000,1,2),(3,15000,50,750000,2,2),(4,25000,50,1250000,3,2),(5,20000,36,720000,4,2),(6,5000,50,250000,5,2),(7,30000,50,1500000,6,2),(8,3000,50,150000,7,2),(9,25000,10,250000,3,3),(10,25000,3,75000,3,4),(11,20000,20,400000,4,5),(12,30000,5,150000,6,6),(13,3000,10,30000,7,6),(15,25000,60,1500000,3,7),(16,25000,30,750000,3,8),(17,20000,30,600000,4,9),(18,25000,20,500000,3,10);
+INSERT INTO `detail_pengadaan` VALUES (1,30000,10,300000,6,1),(2,8000,50,400000,1,2),(3,15000,50,750000,2,2),(4,25000,50,1250000,3,2),(5,20000,36,720000,4,2),(6,5000,50,250000,5,2),(7,30000,50,1500000,6,2),(8,3000,50,150000,7,2),(9,25000,10,250000,3,3),(10,25000,3,75000,3,4),(11,20000,20,400000,4,5),(12,30000,5,150000,6,6),(13,3000,10,30000,7,6),(15,25000,60,1500000,3,7),(16,25000,30,750000,3,8),(17,20000,30,600000,4,9),(18,25000,20,500000,3,10),(19,30000,15,450000,6,11),(20,45000,50,2250000,42,11),(22,25000,25,625000,3,12),(23,30000,20,600000,6,12);
 /*!40000 ALTER TABLE `detail_pengadaan` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -244,7 +252,7 @@ CREATE TABLE `detail_penjualan` (
   KEY `fk_djual_barang` (`idbarang`),
   CONSTRAINT `fk_djual_barang` FOREIGN KEY (`idbarang`) REFERENCES `barang` (`idbarang`),
   CONSTRAINT `fk_djual_penjualan` FOREIGN KEY (`penjualan_idpenjualan`) REFERENCES `penjualan` (`idpenjualan`)
-) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -253,7 +261,7 @@ CREATE TABLE `detail_penjualan` (
 
 LOCK TABLES `detail_penjualan` WRITE;
 /*!40000 ALTER TABLE `detail_penjualan` DISABLE KEYS */;
-INSERT INTO `detail_penjualan` VALUES (1,39000,4,156000,1,6),(5,26000,6,156000,4,4),(6,39000,6,234000,4,6),(7,32500,10,325000,5,3),(8,32500,3,97500,6,3),(10,26000,20,520000,11,4),(11,32500,20,650000,12,3),(12,32500,20,650000,13,3),(13,26000,20,520000,14,4),(14,19500,20,390000,15,2),(15,10400,10,104000,16,1),(16,26000,10,260000,17,4),(17,39000,5,195000,18,6),(18,39000,15,585000,19,6),(19,32500,20,650000,20,3),(20,32500,20,650000,21,3),(21,32500,1,32500,22,3),(22,39000,10,390000,22,6),(24,32500,1,32500,23,3),(25,39000,10,390000,23,6),(27,32500,1,32500,24,3),(28,32500,1,32500,25,3),(29,32500,1,32500,26,3);
+INSERT INTO `detail_penjualan` VALUES (1,39000,4,156000,1,6),(5,26000,6,156000,4,4),(6,39000,6,234000,4,6),(7,32500,10,325000,5,3),(8,32500,3,97500,6,3),(10,26000,20,520000,11,4),(11,32500,20,650000,12,3),(12,32500,20,650000,13,3),(13,26000,20,520000,14,4),(14,19500,20,390000,15,2),(15,10400,10,104000,16,1),(16,26000,10,260000,17,4),(17,39000,5,195000,18,6),(18,39000,15,585000,19,6),(19,32500,20,650000,20,3),(20,32500,20,650000,21,3),(21,32500,1,32500,22,3),(22,39000,10,390000,22,6),(24,32500,1,32500,23,3),(25,39000,10,390000,23,6),(27,32500,1,32500,24,3),(28,32500,1,32500,25,3),(29,32500,1,32500,26,3),(30,32500,20,650000,27,3);
 /*!40000 ALTER TABLE `detail_penjualan` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -285,8 +293,18 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penjualan_ai` AFTER INSERT ON `detail_penjualan` FOR EACH ROW BEGIN
-    CALL sp_catat_kartu_stok(NEW.idbarang, 'J', 0, NEW.jumlah, NEW.penjualan_idpenjualan);
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penjualan_total` AFTER INSERT ON `detail_penjualan` FOR EACH ROW BEGIN
+    DECLARE v_sub BIGINT DEFAULT 0;
+
+    SELECT IFNULL(SUM(subtotal), 0) INTO v_sub
+      FROM detail_penjualan
+     WHERE penjualan_idpenjualan = NEW.penjualan_idpenjualan;
+
+    UPDATE penjualan
+       SET subtotal_nilai = v_sub,
+           ppn            = fn_hitung_ppn(v_sub),
+           total_nilai    = v_sub + fn_hitung_ppn(v_sub)
+     WHERE idpenjualan = NEW.penjualan_idpenjualan;
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -302,18 +320,21 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penjualan_total` AFTER INSERT ON `detail_penjualan` FOR EACH ROW BEGIN
-    DECLARE v_sub BIGINT DEFAULT 0;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penjualan_ai` AFTER INSERT ON `detail_penjualan` FOR EACH ROW BEGIN
+    DECLARE v_lama INT DEFAULT 0;
 
-    SELECT IFNULL(SUM(subtotal), 0) INTO v_sub
-      FROM detail_penjualan
-     WHERE penjualan_idpenjualan = NEW.penjualan_idpenjualan;
+    SELECT stock INTO v_lama FROM kartu_stok
+     WHERE idbarang = NEW.idbarang
+     ORDER BY created_at DESC, idkartu_stok DESC
+     LIMIT 1 FOR UPDATE;
 
-    UPDATE penjualan
-       SET subtotal_nilai = v_sub,
-           ppn            = fn_hitung_ppn(v_sub),
-           total_nilai    = v_sub + fn_hitung_ppn(v_sub)
-     WHERE idpenjualan = NEW.penjualan_idpenjualan;
+    IF v_lama - NEW.jumlah < 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Stok tidak cukup: stok barang tidak boleh negatif.';
+    END IF;
+
+    INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, stock, idtransaksi, idbarang)
+    VALUES ('J', 0, NEW.jumlah, v_lama - NEW.jumlah, NEW.penjualan_idpenjualan, NEW.idbarang);
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -370,7 +391,7 @@ CREATE TABLE `kartu_stok` (
   PRIMARY KEY (`idkartu_stok`),
   KEY `fk_kstok_barang` (`idbarang`),
   CONSTRAINT `fk_kstok_barang` FOREIGN KEY (`idbarang`) REFERENCES `barang` (`idbarang`)
-) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -379,7 +400,7 @@ CREATE TABLE `kartu_stok` (
 
 LOCK TABLES `kartu_stok` WRITE;
 /*!40000 ALTER TABLE `kartu_stok` DISABLE KEYS */;
-INSERT INTO `kartu_stok` VALUES (1,'P',10,0,10,'2026-11-05 12:23:48',1,6),(2,'J',0,4,6,'2026-11-05 12:29:11',1,6),(5,'P',50,0,50,'2026-11-12 10:26:47',2,1),(6,'P',50,0,50,'2026-11-12 10:26:47',2,2),(7,'P',50,0,50,'2026-11-12 10:26:47',2,3),(8,'P',36,0,36,'2026-11-12 10:26:47',2,4),(9,'P',50,0,50,'2026-11-12 10:26:47',2,5),(10,'P',50,0,56,'2026-11-12 10:26:47',2,6),(11,'P',50,0,50,'2026-11-12 10:26:47',2,7),(12,'J',0,6,30,'2026-11-12 10:28:37',4,4),(13,'J',0,6,50,'2026-11-12 10:28:37',4,6),(14,'J',0,10,40,'2026-11-13 00:32:52',5,3),(15,'P',10,0,50,'2026-11-13 00:33:42',3,3),(16,'J',0,3,47,'2026-11-13 00:52:37',6,3),(17,'P',3,0,50,'2026-11-13 00:56:10',4,3),(18,'P',20,0,50,'2026-11-13 02:49:02',5,4),(19,'P',20,0,70,'2026-11-13 02:49:02',5,4),(20,'J',0,20,50,'2026-11-17 13:32:33',11,4),(21,'J',0,20,30,'2026-11-19 22:18:00',12,3),(22,'J',0,20,10,'2026-11-19 22:23:02',13,3),(23,'J',0,20,30,'2026-11-20 18:03:04',14,4),(24,'J',0,20,30,'2026-11-20 20:33:04',15,2),(25,'J',0,10,40,'2026-11-21 01:00:59',16,1),(26,'J',0,10,20,'2026-11-21 01:39:45',17,4),(27,'J',0,5,45,'2026-11-21 01:45:50',18,6),(28,'J',0,15,30,'2026-11-21 03:08:48',19,6),(29,'P',60,0,70,'2026-11-21 03:22:35',6,3),(30,'P',5,0,35,'2026-11-21 03:36:28',7,6),(31,'P',5,0,55,'2026-11-21 03:36:28',7,7),(32,'P',5,0,60,'2026-11-21 03:37:04',8,7),(33,'J',0,20,50,'2026-11-21 04:43:03',20,3),(34,'P',30,0,50,'2026-11-21 04:54:29',9,4),(35,'P',20,0,70,'2026-11-21 05:00:56',10,3),(36,'J',0,20,50,'2026-11-27 09:13:00',21,3),(37,'J',0,1,49,'2026-11-27 22:17:51',22,3),(38,'J',0,10,25,'2026-11-27 22:17:51',22,6),(39,'J',0,1,48,'2026-11-27 22:17:51',23,3),(40,'J',0,10,15,'2026-11-27 22:17:51',23,6),(41,'J',0,1,47,'2026-11-27 22:22:06',24,3),(42,'J',0,1,46,'2026-11-27 22:22:55',25,3),(43,'J',0,1,45,'2026-11-27 22:22:56',26,3);
+INSERT INTO `kartu_stok` VALUES (1,'P',10,0,10,'2026-11-05 12:23:48',1,6),(2,'J',0,4,6,'2026-11-05 12:29:11',1,6),(5,'P',50,0,50,'2026-11-12 10:26:47',2,1),(6,'P',50,0,50,'2026-11-12 10:26:47',2,2),(7,'P',50,0,50,'2026-11-12 10:26:47',2,3),(8,'P',36,0,36,'2026-11-12 10:26:47',2,4),(9,'P',50,0,50,'2026-11-12 10:26:47',2,5),(10,'P',50,0,56,'2026-11-12 10:26:47',2,6),(11,'P',50,0,50,'2026-11-12 10:26:47',2,7),(12,'J',0,6,30,'2026-11-12 10:28:37',4,4),(13,'J',0,6,50,'2026-11-12 10:28:37',4,6),(14,'J',0,10,40,'2026-11-13 00:32:52',5,3),(15,'P',10,0,50,'2026-11-13 00:33:42',3,3),(16,'J',0,3,47,'2026-11-13 00:52:37',6,3),(17,'P',3,0,50,'2026-11-13 00:56:10',4,3),(18,'P',20,0,50,'2026-11-13 02:49:02',5,4),(19,'P',20,0,70,'2026-11-13 02:49:02',5,4),(20,'J',0,20,50,'2026-11-17 13:32:33',11,4),(21,'J',0,20,30,'2026-11-19 22:18:00',12,3),(22,'J',0,20,10,'2026-11-19 22:23:02',13,3),(23,'J',0,20,30,'2026-11-20 18:03:04',14,4),(24,'J',0,20,30,'2026-11-20 20:33:04',15,2),(25,'J',0,10,40,'2026-11-21 01:00:59',16,1),(26,'J',0,10,20,'2026-11-21 01:39:45',17,4),(27,'J',0,5,45,'2026-11-21 01:45:50',18,6),(28,'J',0,15,30,'2026-11-21 03:08:48',19,6),(29,'P',60,0,70,'2026-11-21 03:22:35',6,3),(30,'P',5,0,35,'2026-11-21 03:36:28',7,6),(31,'P',5,0,55,'2026-11-21 03:36:28',7,7),(32,'P',5,0,60,'2026-11-21 03:37:04',8,7),(33,'J',0,20,50,'2026-11-21 04:43:03',20,3),(34,'P',30,0,50,'2026-11-21 04:54:29',9,4),(35,'P',20,0,70,'2026-11-21 05:00:56',10,3),(36,'J',0,20,50,'2026-11-27 09:13:00',21,3),(37,'J',0,1,49,'2026-11-27 22:17:51',22,3),(38,'J',0,10,25,'2026-11-27 22:17:51',22,6),(39,'J',0,1,48,'2026-11-27 22:17:51',23,3),(40,'J',0,10,15,'2026-11-27 22:17:51',23,6),(41,'J',0,1,47,'2026-11-27 22:22:06',24,3),(42,'J',0,1,46,'2026-11-27 22:22:55',25,3),(43,'J',0,1,45,'2026-11-27 22:22:56',26,3),(44,'J',0,20,25,'2026-11-30 07:34:49',27,3),(45,'P',15,0,30,'2026-11-30 07:40:07',11,6),(46,'P',25,0,25,'2026-11-30 07:40:07',11,42),(47,'P',25,0,50,'2026-11-30 07:43:17',12,42),(48,'P',15,0,40,'2026-11-30 08:21:21',13,3),(49,'P',10,0,40,'2026-11-30 08:21:21',13,6),(50,'P',10,0,50,'2026-11-30 08:21:45',14,3),(51,'P',10,0,50,'2026-11-30 08:21:45',14,6);
 /*!40000 ALTER TABLE `kartu_stok` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -434,7 +455,7 @@ CREATE TABLE `penerimaan` (
   KEY `fk_penerimaan_user` (`iduser`),
   CONSTRAINT `fk_penerimaan_pengadaan` FOREIGN KEY (`idpengadaan`) REFERENCES `pengadaan` (`idpengadaan`),
   CONSTRAINT `fk_penerimaan_user` FOREIGN KEY (`iduser`) REFERENCES `user` (`iduser`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -443,7 +464,7 @@ CREATE TABLE `penerimaan` (
 
 LOCK TABLES `penerimaan` WRITE;
 /*!40000 ALTER TABLE `penerimaan` DISABLE KEYS */;
-INSERT INTO `penerimaan` VALUES (1,'2026-11-05 12:23:48','S',1,1),(2,'2026-11-12 10:26:47','S',2,1),(3,'2026-11-13 00:33:42','S',3,1),(4,'2026-11-13 00:56:10','S',4,1),(5,'2026-11-13 02:49:02','S',5,1),(6,'2026-11-21 03:22:35','S',7,1),(7,'2026-11-21 03:36:28','S',6,1),(8,'2026-11-21 03:37:04','S',6,1),(9,'2026-11-21 04:54:29','S',9,1),(10,'2026-11-21 05:00:56','S',10,1);
+INSERT INTO `penerimaan` VALUES (1,'2026-11-05 12:23:48','S',1,1),(2,'2026-11-12 10:26:47','S',2,1),(3,'2026-11-13 00:33:42','S',3,1),(4,'2026-11-13 00:56:10','S',4,1),(5,'2026-11-13 02:49:02','S',5,1),(6,'2026-11-21 03:22:35','S',7,1),(7,'2026-11-21 03:36:28','S',6,1),(8,'2026-11-21 03:37:04','S',6,1),(9,'2026-11-21 04:54:29','S',9,1),(10,'2026-11-21 05:00:56','S',10,1),(11,'2026-11-30 07:40:07','S',11,1),(12,'2026-11-30 07:43:17','S',11,1),(13,'2026-11-30 08:21:21','S',12,1),(14,'2026-11-30 08:21:45','S',12,1);
 /*!40000 ALTER TABLE `penerimaan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -468,7 +489,7 @@ CREATE TABLE `pengadaan` (
   KEY `fk_pengadaan_vendor` (`vendor_idvendor`),
   CONSTRAINT `fk_pengadaan_user` FOREIGN KEY (`user_iduser`) REFERENCES `user` (`iduser`),
   CONSTRAINT `fk_pengadaan_vendor` FOREIGN KEY (`vendor_idvendor`) REFERENCES `vendor` (`idvendor`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -477,7 +498,7 @@ CREATE TABLE `pengadaan` (
 
 LOCK TABLES `pengadaan` WRITE;
 /*!40000 ALTER TABLE `pengadaan` DISABLE KEYS */;
-INSERT INTO `pengadaan` VALUES (1,'2026-11-05 12:23:31',1,'S',4,300000,33000,333000),(2,'2026-11-12 10:18:11',1,'S',4,5020000,552200,5572200),(3,'2026-11-13 00:33:30',1,'S',5,250000,27500,277500),(4,'2026-11-13 00:55:37',1,'S',4,75000,8250,83250),(5,'2026-11-13 02:48:50',1,'S',4,400000,44000,444000),(6,'2026-11-21 02:22:45',1,'S',1,180000,19800,199800),(7,'2026-11-21 03:16:26',1,'S',4,1500000,165000,1665000),(8,'2026-11-21 03:37:19',1,'B',5,750000,82500,832500),(9,'2026-11-21 04:50:36',1,'S',4,600000,66000,666000),(10,'2026-11-21 04:59:53',1,'S',4,500000,55000,555000);
+INSERT INTO `pengadaan` VALUES (1,'2026-11-05 12:23:31',1,'S',4,300000,33000,333000),(2,'2026-11-12 10:18:11',1,'S',4,5020000,552200,5572200),(3,'2026-11-13 00:33:30',1,'S',5,250000,27500,277500),(4,'2026-11-13 00:55:37',1,'S',4,75000,8250,83250),(5,'2026-11-13 02:48:50',1,'S',4,400000,44000,444000),(6,'2026-11-21 02:22:45',1,'S',1,180000,19800,199800),(7,'2026-11-21 03:16:26',1,'S',4,1500000,165000,1665000),(8,'2026-11-21 03:37:19',1,'B',5,750000,82500,832500),(9,'2026-11-21 04:50:36',1,'S',4,600000,66000,666000),(10,'2026-11-21 04:59:53',1,'S',4,500000,55000,555000),(11,'2026-11-30 07:39:37',1,'S',5,2700000,297000,2997000),(12,'2026-11-30 08:20:58',1,'S',5,1225000,134750,1359750);
 /*!40000 ALTER TABLE `pengadaan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -501,7 +522,7 @@ CREATE TABLE `penjualan` (
   KEY `fk_penjualan_margin` (`idmargin_penjualan`),
   CONSTRAINT `fk_penjualan_margin` FOREIGN KEY (`idmargin_penjualan`) REFERENCES `margin_penjualan` (`idmargin_penjualan`),
   CONSTRAINT `fk_penjualan_user` FOREIGN KEY (`iduser`) REFERENCES `user` (`iduser`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -510,7 +531,7 @@ CREATE TABLE `penjualan` (
 
 LOCK TABLES `penjualan` WRITE;
 /*!40000 ALTER TABLE `penjualan` DISABLE KEYS */;
-INSERT INTO `penjualan` VALUES (1,'2026-11-05 12:29:11',156000,17160,173160,2,3),(4,'2026-11-12 10:28:37',390000,42900,432900,2,3),(5,'2026-11-13 00:32:52',325000,35750,360750,3,3),(6,'2026-11-13 00:52:37',97500,10725,108225,2,3),(11,'2026-11-17 13:32:33',520000,57200,577200,3,3),(12,'2026-11-19 22:18:00',650000,71500,721500,4,3),(13,'2026-11-19 22:23:02',650000,71500,721500,5,3),(14,'2026-11-20 18:03:04',520000,57200,577200,3,3),(15,'2026-11-20 20:33:04',390000,42900,432900,3,3),(16,'2026-11-21 01:00:59',104000,11440,115440,3,3),(17,'2026-11-21 01:39:45',260000,28600,288600,3,3),(18,'2026-11-21 01:45:50',195000,21450,216450,3,3),(19,'2026-11-21 03:08:48',585000,64350,649350,3,3),(20,'2026-11-21 04:43:03',650000,71500,721500,3,3),(21,'2026-11-27 09:13:00',650000,71500,721500,5,3),(22,'2026-11-27 22:17:51',422500,46475,468975,3,3),(23,'2026-11-27 22:17:51',422500,46475,468975,3,3),(24,'2026-11-27 22:22:06',32500,3575,36075,3,3),(25,'2026-11-27 22:22:55',32500,3575,36075,3,3),(26,'2026-11-27 22:22:56',32500,3575,36075,3,3);
+INSERT INTO `penjualan` VALUES (1,'2026-11-05 12:29:11',156000,17160,173160,2,3),(4,'2026-11-12 10:28:37',390000,42900,432900,2,3),(5,'2026-11-13 00:32:52',325000,35750,360750,3,3),(6,'2026-11-13 00:52:37',97500,10725,108225,2,3),(11,'2026-11-17 13:32:33',520000,57200,577200,3,3),(12,'2026-11-19 22:18:00',650000,71500,721500,4,3),(13,'2026-11-19 22:23:02',650000,71500,721500,5,3),(14,'2026-11-20 18:03:04',520000,57200,577200,3,3),(15,'2026-11-20 20:33:04',390000,42900,432900,3,3),(16,'2026-11-21 01:00:59',104000,11440,115440,3,3),(17,'2026-11-21 01:39:45',260000,28600,288600,3,3),(18,'2026-11-21 01:45:50',195000,21450,216450,3,3),(19,'2026-11-21 03:08:48',585000,64350,649350,3,3),(20,'2026-11-21 04:43:03',650000,71500,721500,3,3),(21,'2026-11-27 09:13:00',650000,71500,721500,5,3),(22,'2026-11-27 22:17:51',422500,46475,468975,3,3),(23,'2026-11-27 22:17:51',422500,46475,468975,3,3),(24,'2026-11-27 22:22:06',32500,3575,36075,3,3),(25,'2026-11-27 22:22:55',32500,3575,36075,3,3),(26,'2026-11-27 22:22:56',32500,3575,36075,3,3),(27,'2026-11-30 07:34:49',650000,71500,721500,3,3);
 /*!40000 ALTER TABLE `penjualan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1162,47 +1183,6 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_aktifkan_margin` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_aktifkan_margin`(IN p_idmargin INT, IN p_iduser INT)
-BEGIN
-    DECLARE v_ada INT DEFAULT 0;
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        RESIGNAL;
-    END;
-
-    START TRANSACTION;
-
-    SELECT COUNT(*) INTO v_ada
-      FROM margin_penjualan
-     WHERE idmargin_penjualan = p_idmargin
-       FOR UPDATE;
-    IF v_ada = 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Margin tidak ditemukan.';
-    END IF;
-
-    UPDATE margin_penjualan SET status = 0 WHERE status = 1;
-    UPDATE margin_penjualan
-       SET status = 1, iduser = p_iduser
-     WHERE idmargin_penjualan = p_idmargin;
-
-    COMMIT;
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `sp_batalkan_pengadaan` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -1308,55 +1288,6 @@ BEGIN
 
     COMMIT;
     SELECT v_id AS idpengadaan;
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_catat_kartu_stok` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_catat_kartu_stok`(
-    IN p_idbarang INT,
-    IN p_jenis CHAR(1),
-    IN p_masuk INT,
-    IN p_keluar INT,
-    IN p_idtransaksi INT
-)
-BEGIN
-    DECLARE v_stok_lama INT DEFAULT 0;
-    DECLARE v_stok_baru INT DEFAULT 0;
-
-    IF p_masuk < 0 OR p_keluar < 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Jumlah masuk/keluar tidak boleh negatif.';
-    END IF;
-
-    -- stok terakhir barang (kalau belum ada baris, tetap 0)
-    SELECT stock INTO v_stok_lama
-    FROM kartu_stok
-    WHERE idbarang = p_idbarang
-    ORDER BY created_at DESC, idkartu_stok DESC
-    LIMIT 1
-    FOR UPDATE;
-
-    SET v_stok_baru = v_stok_lama + p_masuk - p_keluar;
-
-    IF v_stok_baru < 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Stok tidak cukup: stok barang tidak boleh negatif.';
-    END IF;
-
-    INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, stock, idtransaksi, idbarang)
-    VALUES (p_jenis, p_masuk, p_keluar, v_stok_baru, p_idtransaksi, p_idbarang);
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -1967,4 +1898,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-28  5:58:16
+-- Dump completed on 2026-11-30 16:37:23
