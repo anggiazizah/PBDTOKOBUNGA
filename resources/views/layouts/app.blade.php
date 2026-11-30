@@ -28,5 +28,13 @@
     <h1>@yield('judul')</h1>
     @yield('content')
 </main>
+
+<script>
+document.addEventListener('wheel', function (e) {
+    if (document.activeElement && document.activeElement.type === 'number') {
+        document.activeElement.blur();
+    }
+});
+</script>
 </body>
 </html>
