@@ -92,6 +92,14 @@
                                 {{ $row->status == 1 ? 'Nonaktifkan' : 'Aktifkan' }}
                             </button>
                         </form>
+                        @if ($row->status != 1)
+                            <form method="post" action="{{ url('user') }}" onsubmit="return confirm('Hapus user ini dari daftar?')">
+                                @csrf
+                                <input type="hidden" name="aksi" value="hapus">
+                                <input type="hidden" name="iduser" value="{{ $row->iduser }}">
+                                <button class="btn merah">Hapus</button>
+                            </form>
+                        @endif
                     @endif
                 </td>
             </tr>

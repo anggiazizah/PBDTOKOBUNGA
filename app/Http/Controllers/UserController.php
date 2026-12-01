@@ -64,6 +64,13 @@ class UserController extends Controller
                 $ids    = array_filter((array) $request->input('ids', []), fn ($i) => (int) $i !== $saya);
                 $jumlah = $repository->setStatusMany($ids, 0);
                 session()->flash('ok', $jumlah . ' ' . self::ENTITY . ' dinonaktifkan.');
+            } elseif ($aksi === 'hapus') {
+                $id = (int) $request->input('iduser', 0);
+                if ($id === $saya) {
+                    throw new \RuntimeException('Tidak bisa menghapus akun yang sedang dipakai.');
+                }
+                $repository->delete($id);
+                session()->flash('ok', self::ENTITY . ' dihapus.');
             }
         } catch (QueryException $e) {
             session()->flash('err', DbError::pesan($e, self::ENTITY));

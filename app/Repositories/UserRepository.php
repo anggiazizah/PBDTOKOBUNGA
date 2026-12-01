@@ -39,7 +39,7 @@ class UserRepository extends MasterRepository
         $this->save($id, $values);
     }
 
-    // 1 = aktif, 0 = nonaktif. User tidak pernah dihapus supaya riwayat transaksi tetap utuh.
+    // Status: 1 = aktif, 0 = nonaktif, 2 = dihapus (disembunyikan, baris tetap ada).
     public function setStatus(int $id, int $status): void
     {
         DB::update('UPDATE user SET status = ? WHERE iduser = ?', [$status, $id]);
@@ -55,5 +55,16 @@ class UserRepository extends MasterRepository
         $tanda = implode(', ', array_fill(0, count($ids), '?'));
 
         return DB::update("UPDATE user SET status = ? WHERE iduser IN ($tanda)", [$status, ...$ids]);
+    }
+
+    // "Hapus" = sembunyikan (status 2), bukan DELETE, supaya riwayat transaksi tetap utuh.
+    // Hanya user nonaktif yang boleh dihapus.
+    public function delete(int $id): void
+    {
+        $n = DB::update('UPDATE user SET status = 2 WHERE iduser = ? AND status = 0', [$id]);
+
+        if ($n === 0) {
+            throw new \RuntimeException('User harus dinonaktifkan dulu sebelum dihapus.');
+        }
     }
 }

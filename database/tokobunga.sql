@@ -642,7 +642,7 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-INSERT INTO `user` VALUES (1,'admin','$2y$10$Pe8owCxDmkEwYozFPKOLlOU3ihfpM8/55SY3i9DkD0FCqKMK51G52',1,1),(2,'pembeli','$2y$10$iGVBHAH5WGrEFXnbyLD2h.pj64zyPIboiGJYWBZMhNrDVqKChVa4G',2,1),(3,'yuli','$2y$10$YVKOK75YI1cxwZ5AdjOuEuegUdmhjhEkdUIvkMH3/xnKoB9kJBGdC',2,1),(4,'azizah','$2y$10$QjvjrTRmMgaULNKVZu3j9evbKgJbxsG6Xcue4Q4MrNljBLKP1rPY.',2,1),(5,'daniel','$2y$10$1GIcbhkhAH1.x/AdaIm8zOVBd03bTLI6NzRpJwtWEMgQRrG1tr5Qy',2,1);
+INSERT INTO `user` VALUES (1,'admin','$2y$10$Pe8owCxDmkEwYozFPKOLlOU3ihfpM8/55SY3i9DkD0FCqKMK51G52',1,1),(2,'pembeli','$2y$10$iGVBHAH5WGrEFXnbyLD2h.pj64zyPIboiGJYWBZMhNrDVqKChVa4G',2,1),(3,'yuli','$2y$10$YVKOK75YI1cxwZ5AdjOuEuegUdmhjhEkdUIvkMH3/xnKoB9kJBGdC',2,1),(4,'azizah','$2y$10$QjvjrTRmMgaULNKVZu3j9evbKgJbxsG6Xcue4Q4MrNljBLKP1rPY.',2,1),(5,'daniel','$2y$10$1GIcbhkhAH1.x/AdaIm8zOVBd03bTLI6NzRpJwtWEMgQRrG1tr5Qy',2,0);
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1892,7 +1892,7 @@ DELIMITER ;
 /*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_user_role` AS select `u`.`iduser` AS `iduser`,`u`.`username` AS `username`,`r`.`nama_role` AS `nama_role`,`u`.`idrole` AS `idrole`,`u`.`status` AS `status` from (`user` `u` join `role` `r` on((`r`.`idrole` = `u`.`idrole`))) */;
+/*!50001 VIEW `v_user_role` AS select `u`.`iduser` AS `iduser`,`u`.`username` AS `username`,`r`.`nama_role` AS `nama_role`,`u`.`idrole` AS `idrole`,`u`.`status` AS `status` from (`user` `u` join `role` `r` on((`r`.`idrole` = `u`.`idrole`))) where (`u`.`status` in (0,1)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
@@ -1942,4 +1942,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-01  8:50:48
+-- Dump completed on 2026-12-01  9:08:02
