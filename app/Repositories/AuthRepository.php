@@ -12,7 +12,7 @@ class AuthRepository
         return $rows[0] ?? null;
     }
 
-        public function registerBuyer(string $username, string $password): void
+    public function registerBuyer(string $username, string $password): void
     {
         $roles = DB::select('SELECT * FROM v_role WHERE nama_role = ?', ['Pembeli']);
 
@@ -27,12 +27,12 @@ class AuthRepository
     }
 
     public function findById(int $id): ?object
-{
-    $rows = DB::select(
-        'SELECT iduser, username, nama_role FROM v_user_role WHERE iduser = ?',
-        [$id]
-    );
+    {
+        $rows = DB::select(
+            'SELECT iduser, username, nama_role FROM v_user_aktif WHERE iduser = ?',
+            [$id]
+        );
 
-    return $rows[0] ?? null;
-}
+        return $rows[0] ?? null;
+    }
 }

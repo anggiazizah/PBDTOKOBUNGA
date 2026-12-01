@@ -39,10 +39,10 @@ class UserController extends Controller
                     throw new \RuntimeException('Username dan role wajib diisi.');
                 }
                 if (strlen($password) > 72) {
-                throw new \RuntimeException('Password maksimal 72 karakter.');
+                    throw new \RuntimeException('Password maksimal 72 karakter.');
                 }
 
-                // BARU: Admin tidak boleh mengubah role akunnya sendiri
+                // Admin tidak boleh mengubah role akunnya sendiri
                 if ($id > 0 && $id === $saya) {
                     $sekarang = $repository->find($id);
                     if ($sekarang && (int) $sekarang->idrole !== $roleId) {
@@ -52,18 +52,18 @@ class UserController extends Controller
 
                 $repository->saveUser($id, $username, $password, $roleId);
                 session()->flash('ok', self::ENTITY . ($id > 0 ? ' diperbarui.' : ' ditambahkan.'));
-            } elseif ($aksi === 'hapus') {
+            } elseif ($aksi === 'nonaktif' || $aksi === 'aktif') {
                 $id = (int) $request->input('iduser', 0);
-                if ($id === $saya) {
-                    throw new \RuntimeException('Tidak bisa menghapus akun yang sedang dipakai.');
+                if ($aksi === 'nonaktif' && $id === $saya) {
+                    throw new \RuntimeException('Tidak bisa menonaktifkan akun yang sedang dipakai.');
                 }
-                $repository->delete($id);
-                session()->flash('ok', self::ENTITY . ' dihapus.');
-            } elseif ($aksi === 'hapus_massal') {
-                // akun yang sedang dipakai tidak ikut terhapus
+                $repository->setStatus($id, $aksi === 'aktif' ? 1 : 0);
+                session()->flash('ok', self::ENTITY . ($aksi === 'aktif' ? ' diaktifkan.' : ' dinonaktifkan.'));
+            } elseif ($aksi === 'nonaktif_massal') {
+                // akun yang sedang dipakai tidak ikut dinonaktifkan
                 $ids    = array_filter((array) $request->input('ids', []), fn ($i) => (int) $i !== $saya);
-                $jumlah = $repository->deleteMany($ids);
-                session()->flash('ok', $jumlah . ' ' . self::ENTITY . ' dihapus.');
+                $jumlah = $repository->setStatusMany($ids, 0);
+                session()->flash('ok', $jumlah . ' ' . self::ENTITY . ' dinonaktifkan.');
             }
         } catch (QueryException $e) {
             session()->flash('err', DbError::pesan($e, self::ENTITY));

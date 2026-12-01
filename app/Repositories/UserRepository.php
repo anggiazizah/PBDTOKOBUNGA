@@ -38,4 +38,22 @@ class UserRepository extends MasterRepository
 
         $this->save($id, $values);
     }
+
+    // 1 = aktif, 0 = nonaktif. User tidak pernah dihapus supaya riwayat transaksi tetap utuh.
+    public function setStatus(int $id, int $status): void
+    {
+        DB::update('UPDATE user SET status = ? WHERE iduser = ?', [$status, $id]);
+    }
+
+    public function setStatusMany(array $ids, int $status): int
+    {
+        if ($ids === []) {
+            return 0;
+        }
+
+        $ids   = array_values(array_map('intval', $ids));
+        $tanda = implode(', ', array_fill(0, count($ids), '?'));
+
+        return DB::update("UPDATE user SET status = ? WHERE iduser IN ($tanda)", [$status, ...$ids]);
+    }
 }

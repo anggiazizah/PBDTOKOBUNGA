@@ -53,9 +53,9 @@
 <div class="toolbar-massal" id="toolbar-massal">
     <form method="post" action="{{ url('user') }}" id="form-massal" onsubmit="return konfirmasiMassal()">
         @csrf
-        <input type="hidden" name="aksi" value="hapus_massal">
+        <input type="hidden" name="aksi" value="nonaktif_massal">
         <span id="jml-terpilih">0</span> data dipilih
-        <button class="btn merah" type="submit">Hapus Terpilih</button>
+        <button class="btn merah" type="submit">Nonaktifkan Terpilih</button>
     </form>
 </div>
 
@@ -66,6 +66,7 @@
             <th>ID</th>
             <th>Username</th>
             <th>Role</th>
+            <th>Status</th>
             <th></th>
         </tr>
     </thead>
@@ -78,14 +79,18 @@
                 <td>{{ $row->iduser }}</td>
                 <td>{{ $row->username }}</td>
                 <td>{{ $row->nama_role }}</td>
+                <td>{{ $row->status == 1 ? 'Aktif' : 'Nonaktif' }}</td>
                 <td class="aksi">
                     <a class="btn abu" href="{{ url('user') }}?edit={{ $row->iduser }}">Ubah</a>
                     @if ($row->iduser != $saya)
-                        <form method="post" action="{{ url('user') }}" onsubmit="return confirm('Hapus user ini?')">
+                        <form method="post" action="{{ url('user') }}"
+                              @if ($row->status == 1) onsubmit="return confirm('Nonaktifkan user ini?')" @endif>
                             @csrf
-                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="aksi" value="{{ $row->status == 1 ? 'nonaktif' : 'aktif' }}">
                             <input type="hidden" name="iduser" value="{{ $row->iduser }}">
-                            <button class="btn merah">Hapus</button>
+                            <button class="btn {{ $row->status == 1 ? 'merah' : 'abu' }}">
+                                {{ $row->status == 1 ? 'Nonaktifkan' : 'Aktifkan' }}
+                            </button>
                         </form>
                     @endif
                 </td>
@@ -121,7 +126,7 @@
 
 function konfirmasiMassal() {
     const n = document.querySelectorAll('.cb-row:checked').length;
-    return n > 0 && confirm(n + ' user akan dihapus. Lanjutkan?');
+    return n > 0 && confirm(n + ' user akan dinonaktifkan. Lanjutkan?');
 }
 </script>
 @endsection
