@@ -42,42 +42,44 @@
     </form>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
-            <th>ID</th>
-            <th>Nama satuan</th>
-            <th>Status</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td class="cb">
-                    <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idsatuan }}">
-                </td>
-                <td>{{ $row->idsatuan }}</td>
-                <td>{{ $row->nama_satuan }}</td>
-                <td>
-                    <span class="badge {{ $row->status ? 'on' : '' }}">
-                        {{ $row->status ? 'Aktif' : 'Nonaktif' }}
-                    </span>
-                </td>
-                <td class="aksi">
-                    <a class="btn abu" href="{{ url('satuan') }}?edit={{ $row->idsatuan }}">Ubah</a>
-                    <form method="post" action="{{ url('satuan') }}" onsubmit="return confirm('Hapus satuan ini?')">
-                        @csrf
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="idsatuan" value="{{ $row->idsatuan }}">
-                        <button class="btn merah">Hapus</button>
-                    </form>
-                </td>
+                <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
+                <th>ID</th>
+                <th>Nama satuan</th>
+                <th>Status</th>
+                <th></th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach ($rows as $row)
+                <tr>
+                    <td class="cb">
+                        <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idsatuan }}">
+                    </td>
+                    <td>{{ $row->idsatuan }}</td>
+                    <td>{{ $row->nama_satuan }}</td>
+                    <td>
+                        <span class="badge {{ $row->status ? 'on' : '' }}">
+                            {{ $row->status ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                    </td>
+                    <td class="aksi">
+                        <a class="btn abu" href="{{ url('satuan') }}?edit={{ $row->idsatuan }}">Ubah</a>
+                        <form method="post" action="{{ url('satuan') }}" onsubmit="return confirm('Hapus satuan ini?')">
+                            @csrf
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="idsatuan" value="{{ $row->idsatuan }}">
+                            <button class="btn merah">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 
 <script>
 (function () {

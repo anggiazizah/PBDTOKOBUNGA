@@ -36,62 +36,64 @@
     </form>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
-            <th>ID</th>
-            <th>Margin</th>
-            <th>Status</th>
-            <th>Diubah oleh</th>
-            <th>Diperbarui</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td class="cb">
-                    {{-- margin aktif tidak bisa dipilih untuk hapus massal --}}
-                    @if (!$row->status)
-                        <input type="checkbox" class="cb-row" name="ids[]" form="form-massal"
-                               value="{{ $row->idmargin_penjualan }}">
-                    @endif
-                </td>
-                <td>{{ $row->idmargin_penjualan }}</td>
-                <td>{{ (float) $row->persen }}%</td>
-                <td>
-                    <span class="badge {{ $row->status ? 'on' : '' }}">
-                        {{ $row->status ? 'Aktif' : 'Nonaktif' }}
-                    </span>
-                </td>
-                <td>{{ $row->username }}</td>
-                <td>{{ $row->updated_at }}</td>
-                <td class="aksi">
-                    @if (!$row->status)
-                        <form method="post" action="{{ url('margin') }}">
-                            @csrf
-                            <input type="hidden" name="aksi" value="aktifkan">
-                            <input type="hidden" name="idmargin_penjualan" value="{{ $row->idmargin_penjualan }}">
-                            <button class="btn hijau">Aktifkan</button>
-                        </form>
-                    @endif
-
-                    @if (!$row->status)
-                    <a class="btn abu" href="{{ url('margin') }}?edit={{ $row->idmargin_penjualan }}">Ubah</a>
-                    @endif
-
-                    <form method="post" action="{{ url('margin') }}" onsubmit="return confirm('Hapus margin ini?')">
-                        @csrf
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="idmargin_penjualan" value="{{ $row->idmargin_penjualan }}">
-                        <button class="btn merah">Hapus</button>
-                    </form>
-                </td>
+                <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
+                <th>ID</th>
+                <th>Margin</th>
+                <th>Status</th>
+                <th>Diubah oleh</th>
+                <th>Diperbarui</th>
+                <th></th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach ($rows as $row)
+                <tr>
+                    <td class="cb">
+                        {{-- margin aktif tidak bisa dipilih untuk hapus massal --}}
+                        @if (!$row->status)
+                            <input type="checkbox" class="cb-row" name="ids[]" form="form-massal"
+                                   value="{{ $row->idmargin_penjualan }}">
+                        @endif
+                    </td>
+                    <td>{{ $row->idmargin_penjualan }}</td>
+                    <td>{{ (float) $row->persen }}%</td>
+                    <td>
+                        <span class="badge {{ $row->status ? 'on' : '' }}">
+                            {{ $row->status ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                    </td>
+                    <td>{{ $row->username }}</td>
+                    <td>{{ $row->updated_at }}</td>
+                    <td class="aksi">
+                        @if (!$row->status)
+                            <form method="post" action="{{ url('margin') }}">
+                                @csrf
+                                <input type="hidden" name="aksi" value="aktifkan">
+                                <input type="hidden" name="idmargin_penjualan" value="{{ $row->idmargin_penjualan }}">
+                                <button class="btn hijau">Aktifkan</button>
+                            </form>
+                        @endif
+
+                        @if (!$row->status)
+                        <a class="btn abu" href="{{ url('margin') }}?edit={{ $row->idmargin_penjualan }}">Ubah</a>
+                        @endif
+
+                        <form method="post" action="{{ url('margin') }}" onsubmit="return confirm('Hapus margin ini?')">
+                            @csrf
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="idmargin_penjualan" value="{{ $row->idmargin_penjualan }}">
+                            <button class="btn merah">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 
 <script>
 (function () {

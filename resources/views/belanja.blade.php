@@ -17,42 +17,44 @@
 
 <form method="post" action="{{ url('belanja') }}" id="form-belanja">
     @csrf
-    <table>
-        <thead>
-            <tr>
-                <th>Nama</th>
-                <th>Jenis</th>
-                <th>Satuan</th>
-                <th>Harga</th>
-                <th>Stok</th>
-                <th>Jumlah</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($rows as $row)
+    <div class="tabel-scroll">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ $row->nama }}</td>
-                    <td>{{ $JENIS[$row->jenis] ?? $row->jenis }}</td>
-                    <td>{{ $row->nama_satuan }}</td>
-                    <td>Rp {{ number_format((int) $row->harga, 0, ',', '.') }}</td>
-                    <td>
-                        @if ((int) $row->stok > 0)
-                            {{ (int) $row->stok }}
-                        @else
-                            <span class="badge">Habis</span>
-                        @endif
-                    </td>
-                    <td>
-                        <input class="qty" type="number" name="jumlah[{{ (int) $row->idbarang }}]"
-                               min="0" max="{{ (int) $row->stok }}" value="0"
-                               @disabled((int) $row->stok < 1)>
-                    </td>
+                    <th>Nama</th>
+                    <th>Jenis</th>
+                    <th>Satuan</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                    <th>Jumlah</th>
                 </tr>
-            @empty
-                <tr><td colspan="6">Belum ada barang yang dijual.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse ($rows as $row)
+                    <tr>
+                        <td>{{ $row->nama }}</td>
+                        <td>{{ $JENIS[$row->jenis] ?? $row->jenis }}</td>
+                        <td>{{ $row->nama_satuan }}</td>
+                        <td>Rp {{ number_format((int) $row->harga, 0, ',', '.') }}</td>
+                        <td>
+                            @if ((int) $row->stok > 0)
+                                {{ (int) $row->stok }}
+                            @else
+                                <span class="badge">Habis</span>
+                            @endif
+                        </td>
+                        <td>
+                            <input class="qty" type="number" name="jumlah[{{ (int) $row->idbarang }}]"
+                                   min="0" max="{{ (int) $row->stok }}" value="0"
+                                   @disabled((int) $row->stok < 1)>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6">Belum ada barang yang dijual.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
     <p>
     <button class="btn" id="btn-beli" @disabled($margin === null)>Beli</button>

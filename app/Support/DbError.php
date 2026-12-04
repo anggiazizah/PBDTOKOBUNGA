@@ -16,6 +16,8 @@ class DbError
             $kode == 1062                  => 'Data duplikat: nilai tersebut sudah ada.',
             $kode == 1644                  => (string) ($e->errorInfo[2] ?? 'Aturan database dilanggar.'),
             $kode == 1264                  => 'Nilai transaksi terlalu besar.',
+            $kode == 3819 && str_contains((string) ($e->errorInfo[2] ?? ''), 'chk_stock')
+                                           => 'Stok tidak cukup. Muat ulang halaman.',
             $kode == 3819 || $kode == 4025 => 'Data melanggar aturan validasi (CHECK).',
             default                        => self::tidakDikenal($e),
         };

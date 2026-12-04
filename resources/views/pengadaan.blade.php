@@ -15,44 +15,46 @@
             </span>
         </p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Barang</th>
-                    <th>Satuan</th>
-                    <th>Harga beli</th>
-                    <th>Dipesan</th>
-                    <th>Diterima</th>
-                    <th>Subtotal</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($items as $item)
+        <div class="tabel-scroll">
+            <table>
+                <thead>
                     <tr>
-                        <td>{{ $item->nama }}</td>
-                        <td>{{ $item->nama_satuan }}</td>
-                        <td>Rp {{ number_format((int) $item->harga_satuan, 0, ',', '.') }}</td>
-                        <td>{{ (int) $item->jumlah }}</td>
-                        <td>{{ (int) $item->diterima }}</td>
-                        <td>Rp {{ number_format((int) $item->sub_total, 0, ',', '.') }}</td>
+                        <th>Barang</th>
+                        <th>Satuan</th>
+                        <th>Harga beli</th>
+                        <th>Dipesan</th>
+                        <th>Diterima</th>
+                        <th>Subtotal</th>
                     </tr>
-                @endforeach
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="5" class="kanan-teks">Subtotal</td>
-                    <td>Rp {{ number_format((int) $detail->subtotal_nilai, 0, ',', '.') }}</td>
-                </tr>
-                <tr>
-                    <td colspan="5" class="kanan-teks">PPN 11%</td>
-                    <td>Rp {{ number_format((int) $detail->ppn, 0, ',', '.') }}</td>
-                </tr>
-                <tr>
-                    <td colspan="5" class="kanan-teks"><strong>Total</strong></td>
-                    <td><strong>Rp {{ number_format((int) $detail->total_nilai, 0, ',', '.') }}</strong></td>
-                </tr>
-            </tfoot>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach ($items as $item)
+                        <tr>
+                            <td>{{ $item->nama }}</td>
+                            <td>{{ $item->nama_satuan }}</td>
+                            <td>Rp {{ number_format((int) $item->harga_satuan, 0, ',', '.') }}</td>
+                            <td>{{ (int) $item->jumlah }}</td>
+                            <td>{{ (int) $item->diterima }}</td>
+                            <td>Rp {{ number_format((int) $item->sub_total, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="kanan-teks">Subtotal</td>
+                        <td>Rp {{ number_format((int) $detail->subtotal_nilai, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" class="kanan-teks">PPN 11%</td>
+                        <td>Rp {{ number_format((int) $detail->ppn, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" class="kanan-teks"><strong>Total</strong></td>
+                        <td><strong>Rp {{ number_format((int) $detail->total_nilai, 0, ',', '.') }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
 
         <p>
             <a class="btn abu" href="{{ url('pengadaan') }}">Kembali</a>
@@ -94,35 +96,37 @@
             @endforeach
         </select>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Nama</th>
-                    <th>Jenis</th>
-                    <th>Satuan</th>
-                    <th>Harga beli</th>
-                    <th>Stok</th>
-                    <th>Jumlah pesan</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($katalog as $row)
+        <div class="tabel-scroll">
+            <table>
+                <thead>
                     <tr>
-                        <td>{{ $row->nama }}</td>
-                        <td>{{ $JENIS[$row->jenis] ?? $row->jenis }}</td>
-                        <td>{{ $row->nama_satuan }}</td>
-                        <td>Rp {{ number_format((int) $row->harga, 0, ',', '.') }}</td>
-                        <td>{{ (int) $row->stok }}</td>
-                        <td>
-                            <input class="qty" type="number" name="jumlah[{{ (int) $row->idbarang }}]"
-                                   min="0" max="100000" value="0">
-                        </td>
+                        <th>Nama</th>
+                        <th>Jenis</th>
+                        <th>Satuan</th>
+                        <th>Harga beli</th>
+                        <th>Stok</th>
+                        <th>Jumlah pesan</th>
                     </tr>
-                @empty
-                    <tr><td colspan="6">Belum ada barang aktif.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($katalog as $row)
+                        <tr>
+                            <td>{{ $row->nama }}</td>
+                            <td>{{ $JENIS[$row->jenis] ?? $row->jenis }}</td>
+                            <td>{{ $row->nama_satuan }}</td>
+                            <td>Rp {{ number_format((int) $row->harga, 0, ',', '.') }}</td>
+                            <td>{{ (int) $row->stok }}</td>
+                            <td>
+                                <input class="qty" type="number" name="jumlah[{{ (int) $row->idbarang }}]"
+                                       min="0" max="100000" value="0">
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6">Belum ada barang aktif.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
         <p>
             <button class="btn" @disabled(count($vendors) === 0 || count($katalog) === 0)>Buat pengadaan</button>
@@ -136,39 +140,41 @@
         <a class="btn" href="{{ url('pengadaan') }}?baru=1">+ Buat pengadaan</a>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>Tanggal</th>
-                <th>Vendor</th>
-                <th>Dicatat oleh</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($rows as $row)
+    <div class="tabel-scroll">
+        <table>
+            <thead>
                 <tr>
-                    <td>#{{ (int) $row->idpengadaan }}</td>
-                    <td>{{ $row->tanggal }}</td>
-                    <td>{{ $row->nama_vendor }}</td>
-                    <td>{{ $row->username }}</td>
-                    <td>Rp {{ number_format((int) $row->total_nilai, 0, ',', '.') }}</td>
-                    <td>
-                        <span class="badge {{ $row->status === 'S' ? 'on' : '' }}">
-                            {{ $STATUS[$row->status] ?? $row->status }}
-                        </span>
-                    </td>
-                    <td class="aksi">
-                        <a class="btn abu" href="{{ url('pengadaan') }}?id={{ (int) $row->idpengadaan }}">Lihat</a>
-                    </td>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Vendor</th>
+                    <th>Dicatat oleh</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th></th>
                 </tr>
-            @empty
-                <tr><td colspan="7">Belum ada pengadaan.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse ($rows as $row)
+                    <tr>
+                        <td>#{{ (int) $row->idpengadaan }}</td>
+                        <td>{{ $row->tanggal }}</td>
+                        <td>{{ $row->nama_vendor }}</td>
+                        <td>{{ $row->username }}</td>
+                        <td>Rp {{ number_format((int) $row->total_nilai, 0, ',', '.') }}</td>
+                        <td>
+                            <span class="badge {{ $row->status === 'S' ? 'on' : '' }}">
+                                {{ $STATUS[$row->status] ?? $row->status }}
+                            </span>
+                        </td>
+                        <td class="aksi">
+                            <a class="btn abu" href="{{ url('pengadaan') }}?id={{ (int) $row->idpengadaan }}">Lihat</a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7">Belum ada pengadaan.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 @endif
 @endsection

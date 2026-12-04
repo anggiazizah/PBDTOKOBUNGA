@@ -59,53 +59,55 @@
     </form>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
-            <th>ID</th>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td class="cb">
-                    <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->iduser }}">
-                </td>
-                <td>{{ $row->iduser }}</td>
-                <td>{{ $row->username }}</td>
-                <td>{{ $row->nama_role }}</td>
-                <td>{{ $row->status == 1 ? 'Aktif' : 'Nonaktif' }}</td>
-                <td class="aksi">
-                    <a class="btn abu" href="{{ url('user') }}?edit={{ $row->iduser }}">Ubah</a>
-                    @if ($row->iduser != $saya)
-                        <form method="post" action="{{ url('user') }}"
-                              @if ($row->status == 1) onsubmit="return confirm('Nonaktifkan user ini?')" @endif>
-                            @csrf
-                            <input type="hidden" name="aksi" value="{{ $row->status == 1 ? 'nonaktif' : 'aktif' }}">
-                            <input type="hidden" name="iduser" value="{{ $row->iduser }}">
-                            <button class="btn {{ $row->status == 1 ? 'merah' : 'abu' }}">
-                                {{ $row->status == 1 ? 'Nonaktifkan' : 'Aktifkan' }}
-                            </button>
-                        </form>
-                        @if ($row->status != 1)
-                            <form method="post" action="{{ url('user') }}" onsubmit="return confirm('Hapus user ini dari daftar?')">
-                                @csrf
-                                <input type="hidden" name="aksi" value="hapus">
-                                <input type="hidden" name="iduser" value="{{ $row->iduser }}">
-                                <button class="btn merah">Hapus</button>
-                            </form>
-                        @endif
-                    @endif
-                </td>
+                <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th></th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach ($rows as $row)
+                <tr>
+                    <td class="cb">
+                        <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->iduser }}">
+                    </td>
+                    <td>{{ $row->iduser }}</td>
+                    <td>{{ $row->username }}</td>
+                    <td>{{ $row->nama_role }}</td>
+                    <td>{{ $row->status == 1 ? 'Aktif' : 'Nonaktif' }}</td>
+                    <td class="aksi">
+                        <a class="btn abu" href="{{ url('user') }}?edit={{ $row->iduser }}">Ubah</a>
+                        @if ($row->iduser != $saya)
+                            <form method="post" action="{{ url('user') }}"
+                                  @if ($row->status == 1) onsubmit="return confirm('Nonaktifkan user ini?')" @endif>
+                                @csrf
+                                <input type="hidden" name="aksi" value="{{ $row->status == 1 ? 'nonaktif' : 'aktif' }}">
+                                <input type="hidden" name="iduser" value="{{ $row->iduser }}">
+                                <button class="btn {{ $row->status == 1 ? 'merah' : 'abu' }}">
+                                    {{ $row->status == 1 ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                            @if ($row->status != 1)
+                                <form method="post" action="{{ url('user') }}" onsubmit="return confirm('Hapus user ini dari daftar?')">
+                                    @csrf
+                                    <input type="hidden" name="aksi" value="hapus">
+                                    <input type="hidden" name="iduser" value="{{ $row->iduser }}">
+                                    <button class="btn merah">Hapus</button>
+                                </form>
+                            @endif
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 
 <script>
 (function () {

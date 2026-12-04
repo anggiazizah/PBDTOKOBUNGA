@@ -64,48 +64,50 @@
     </form>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
-            <th>ID</th>
-            <th>Nama</th>
-            <th>Jenis</th>
-            <th>Satuan</th>
-            <th>Harga</th>
-            <th>Status</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td class="cb">
-                    <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idbarang }}">
-                </td>
-                <td>{{ $row->idbarang }}</td>
-                <td>{{ $row->nama }}</td>
-                <td>{{ $JENIS[$row->jenis] ?? 'Jenis lama (' . $row->jenis . ')' }}</td>
-                <td>{{ $row->nama_satuan }}</td>
-                <td>Rp {{ number_format($row->harga, 0, ',', '.') }}</td>
-                <td>
-                    <span class="badge {{ $row->status ? 'on' : '' }}">
-                        {{ $row->status ? 'Aktif' : 'Nonaktif' }}
-                    </span>
-                </td>
-                <td class="aksi">
-                    <a class="btn abu" href="{{ url('barang') }}?edit={{ $row->idbarang }}">Ubah</a>
-                    <form method="post" action="{{ url('barang') }}" onsubmit="return confirm('Hapus barang ini?')">
-                        @csrf
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="idbarang" value="{{ $row->idbarang }}">
-                        <button class="btn merah">Hapus</button>
-                    </form>
-                </td>
+                <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
+                <th>ID</th>
+                <th>Nama</th>
+                <th>Jenis</th>
+                <th>Satuan</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th></th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach ($rows as $row)
+                <tr>
+                    <td class="cb">
+                        <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idbarang }}">
+                    </td>
+                    <td>{{ $row->idbarang }}</td>
+                    <td>{{ $row->nama }}</td>
+                    <td>{{ $JENIS[$row->jenis] ?? 'Jenis lama (' . $row->jenis . ')' }}</td>
+                    <td>{{ $row->nama_satuan }}</td>
+                    <td>Rp {{ number_format($row->harga, 0, ',', '.') }}</td>
+                    <td>
+                        <span class="badge {{ $row->status ? 'on' : '' }}">
+                            {{ $row->status ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                    </td>
+                    <td class="aksi">
+                        <a class="btn abu" href="{{ url('barang') }}?edit={{ $row->idbarang }}">Ubah</a>
+                        <form method="post" action="{{ url('barang') }}" onsubmit="return confirm('Hapus barang ini?')">
+                            @csrf
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="idbarang" value="{{ $row->idbarang }}">
+                            <button class="btn merah">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 
 <script>
 (function () {

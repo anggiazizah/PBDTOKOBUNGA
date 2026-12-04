@@ -36,10 +36,15 @@ class MarginRepository extends MasterRepository
         $this->save($id, $values);
     }
 
-    // Aturan ganti margin aktif ada di stored procedure sp_aktifkan_margin.
+    // Margin dicek ada di sini; sp_aktifkan_margin hanya menjalankan UPDATE-nya.
     public function activate(int $id, int $userId): void
     {
-        DB::statement('CALL sp_aktifkan_margin(?, ?)', [$id, $userId]);
+        if ($this->find($id) === null) {
+            throw new \RuntimeException('Margin tidak ditemukan.');
+        }
+
+        // dua UPDATE di SP harus berhasil bersama: dibungkus transaksi Laravel
+        DB::transaction(fn () => DB::statement('CALL sp_aktifkan_margin(?, ?)', [$id, $userId]));
     }
 
     public function deleteInactive(int $id): void

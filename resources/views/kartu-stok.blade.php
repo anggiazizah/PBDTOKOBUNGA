@@ -27,30 +27,32 @@
     </div>
 @endif
 
-<table>
-    <thead>
-        <tr>
-            <th>Tanggal</th>
-            @if ($idBarang === null) <th>Barang</th> @endif
-            <th>Transaksi</th>
-            <th>Masuk</th>
-            <th>Keluar</th>
-            <th>Stok</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td>{{ $row->created_at }}</td>
-                @if ($idBarang === null) <td>{{ $row->nama }}</td> @endif
-                <td>{{ $row->ket_jenis }} #{{ (int) $row->idtransaksi }}</td>
-                <td>{{ (int) $row->masuk > 0 ? (int) $row->masuk : '-' }}</td>
-                <td>{{ (int) $row->keluar > 0 ? (int) $row->keluar : '-' }}</td>
-                <td><strong>{{ (int) $row->stock }}</strong></td>
+                <th>Tanggal</th>
+                @if ($idBarang === null) <th>Barang</th> @endif
+                <th>Transaksi</th>
+                <th>Masuk</th>
+                <th>Keluar</th>
+                <th>Stok</th>
             </tr>
-        @empty
-            <tr><td colspan="{{ $idBarang === null ? 6 : 5 }}">Belum ada pergerakan stok.</td></tr>
-        @endforelse
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @forelse ($rows as $row)
+                <tr>
+                    <td>{{ $row->created_at }}</td>
+                    @if ($idBarang === null) <td>{{ $row->nama }}</td> @endif
+                    <td>{{ $row->ket_jenis }} #{{ (int) $row->idtransaksi }}</td>
+                    <td>{{ (int) $row->masuk > 0 ? (int) $row->masuk : '-' }}</td>
+                    <td>{{ (int) $row->keluar > 0 ? (int) $row->keluar : '-' }}</td>
+                    <td><strong>{{ (int) $row->stock }}</strong></td>
+                </tr>
+            @empty
+                <tr><td colspan="{{ $idBarang === null ? 6 : 5 }}">Belum ada pergerakan stok.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

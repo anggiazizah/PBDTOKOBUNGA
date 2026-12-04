@@ -36,36 +36,38 @@
     </form>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
-            <th>ID</th>
-            <th>Nama role</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td class="cb">
-                    <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idrole }}">
-                </td>
-                <td>{{ $row->idrole }}</td>
-                <td>{{ $row->nama_role }}</td>
-                <td class="aksi">
-                    <a class="btn abu" href="{{ url('role') }}?edit={{ $row->idrole }}">Ubah</a>
-                    <form method="post" action="{{ url('role') }}" onsubmit="return confirm('Hapus role ini?')">
-                        @csrf
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="idrole" value="{{ $row->idrole }}">
-                        <button class="btn merah">Hapus</button>
-                    </form>
-                </td>
+                <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
+                <th>ID</th>
+                <th>Nama role</th>
+                <th></th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach ($rows as $row)
+                <tr>
+                    <td class="cb">
+                        <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idrole }}">
+                    </td>
+                    <td>{{ $row->idrole }}</td>
+                    <td>{{ $row->nama_role }}</td>
+                    <td class="aksi">
+                        <a class="btn abu" href="{{ url('role') }}?edit={{ $row->idrole }}">Ubah</a>
+                        <form method="post" action="{{ url('role') }}" onsubmit="return confirm('Hapus role ini?')">
+                            @csrf
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="idrole" value="{{ $row->idrole }}">
+                            <button class="btn merah">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 
 <script>
 (function () {

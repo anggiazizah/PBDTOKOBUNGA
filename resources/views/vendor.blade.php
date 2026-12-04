@@ -48,44 +48,46 @@
     </form>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
-            <th>ID</th>
-            <th>Nama vendor</th>
-            <th>Badan hukum</th>
-            <th>Status</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach ($rows as $row)
+<div class="tabel-scroll">
+    <table>
+        <thead>
             <tr>
-                <td class="cb">
-                    <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idvendor }}">
-                </td>
-                <td>{{ $row->idvendor }}</td>
-                <td>{{ $row->nama_vendor }}</td>
-                <td>{{ $row->badan_hukum === 'Y' ? 'Ya' : 'Tidak' }}</td>
-                <td>
-                    <span class="badge {{ $row->status === 'A' ? 'on' : '' }}">
-                        {{ $row->status === 'A' ? 'Aktif' : 'Nonaktif' }}
-                    </span>
-                </td>
-                <td class="aksi">
-                    <a class="btn abu" href="{{ url('vendor') }}?edit={{ $row->idvendor }}">Ubah</a>
-                    <form method="post" action="{{ url('vendor') }}" onsubmit="return confirm('Hapus vendor ini?')">
-                        @csrf
-                        <input type="hidden" name="aksi" value="hapus">
-                        <input type="hidden" name="idvendor" value="{{ $row->idvendor }}">
-                        <button class="btn merah">Hapus</button>
-                    </form>
-                </td>
+                <th class="cb"><input type="checkbox" class="cb-semua" id="cb-semua"></th>
+                <th>ID</th>
+                <th>Nama vendor</th>
+                <th>Badan hukum</th>
+                <th>Status</th>
+                <th></th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach ($rows as $row)
+                <tr>
+                    <td class="cb">
+                        <input type="checkbox" class="cb-row" name="ids[]" form="form-massal" value="{{ $row->idvendor }}">
+                    </td>
+                    <td>{{ $row->idvendor }}</td>
+                    <td>{{ $row->nama_vendor }}</td>
+                    <td>{{ $row->badan_hukum === 'Y' ? 'Ya' : 'Tidak' }}</td>
+                    <td>
+                        <span class="badge {{ $row->status === 'A' ? 'on' : '' }}">
+                            {{ $row->status === 'A' ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                    </td>
+                    <td class="aksi">
+                        <a class="btn abu" href="{{ url('vendor') }}?edit={{ $row->idvendor }}">Ubah</a>
+                        <form method="post" action="{{ url('vendor') }}" onsubmit="return confirm('Hapus vendor ini?')">
+                            @csrf
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="idvendor" value="{{ $row->idvendor }}">
+                            <button class="btn merah">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
 
 <script>
 (function () {
