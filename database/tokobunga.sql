@@ -78,6 +78,62 @@ LOCK TABLES `detail_penerimaan` WRITE;
 INSERT INTO `detail_penerimaan` VALUES (1,1,6,10,30000,300000),(2,2,1,50,8000,400000),(3,2,2,50,15000,750000),(4,2,3,50,25000,1250000),(5,2,4,36,20000,720000),(6,2,5,50,5000,250000),(7,2,6,50,30000,1500000),(8,2,7,50,3000,150000),(9,3,3,10,25000,250000),(10,4,3,3,25000,75000),(11,5,4,20,20000,400000),(12,6,3,60,25000,1500000),(13,7,6,5,30000,150000),(14,7,7,5,3000,15000),(16,8,7,5,3000,15000),(17,9,4,30,20000,600000),(18,10,3,20,25000,500000),(19,11,6,15,30000,450000),(20,11,42,25,45000,1125000),(22,12,42,25,45000,1125000),(23,13,3,15,25000,375000),(24,13,6,10,30000,300000),(26,14,3,10,25000,250000),(27,14,6,10,30000,300000),(29,15,2,20,15000,300000),(30,15,3,10,25000,250000),(32,16,3,10,25000,250000),(33,17,2,5,15000,75000),(34,18,2,5,15000,75000),(35,18,6,20,30000,600000),(36,19,3,10,25000,250000),(37,20,3,10,25000,250000),(38,20,4,10,20000,200000),(39,21,43,20,5000,100000),(40,22,43,30,5000,150000),(41,23,4,10,20000,200000);
 /*!40000 ALTER TABLE `detail_penerimaan` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penerimaan_ai` AFTER INSERT ON `detail_penerimaan` FOR EACH ROW BEGIN
+    DECLARE v_lama INT DEFAULT 0;
+
+    SELECT stock INTO v_lama FROM kartu_stok
+     WHERE idbarang = NEW.barang_idbarang
+     ORDER BY created_at DESC, idkartu_stok DESC
+     LIMIT 1;
+
+    INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, stock, idtransaksi, idbarang)
+    VALUES ('P', NEW.jumlah_terima, 0, v_lama + NEW.jumlah_terima, NEW.idpenerimaan, NEW.barang_idbarang);
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penerimaan_selesai` AFTER INSERT ON `detail_penerimaan` FOR EACH ROW BEGIN
+    DECLARE v_idpengadaan BIGINT;
+    DECLARE v_kurang INT DEFAULT 0;
+
+    SELECT idpengadaan INTO v_idpengadaan
+      FROM penerimaan WHERE idpenerimaan = NEW.idpenerimaan;
+
+    SELECT COUNT(*) INTO v_kurang
+      FROM detail_pengadaan d
+     WHERE d.idpengadaan = v_idpengadaan
+       AND fn_jumlah_diterima(d.idpengadaan, d.idbarang) < d.jumlah;
+
+    IF v_kurang = 0 THEN
+        UPDATE pengadaan SET status = 'S'
+         WHERE idpengadaan = v_idpengadaan AND status = 'P';
+    END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `detail_pengadaan`
@@ -111,6 +167,33 @@ LOCK TABLES `detail_pengadaan` WRITE;
 INSERT INTO `detail_pengadaan` VALUES (1,30000,10,300000,6,1),(2,8000,50,400000,1,2),(3,15000,50,750000,2,2),(4,25000,50,1250000,3,2),(5,20000,36,720000,4,2),(6,5000,50,250000,5,2),(7,30000,50,1500000,6,2),(8,3000,50,150000,7,2),(9,25000,10,250000,3,3),(10,25000,3,75000,3,4),(11,20000,20,400000,4,5),(12,30000,5,150000,6,6),(13,3000,10,30000,7,6),(15,25000,60,1500000,3,7),(16,25000,30,750000,3,8),(17,20000,30,600000,4,9),(18,25000,20,500000,3,10),(19,30000,15,450000,6,11),(20,45000,50,2250000,42,11),(22,25000,25,625000,3,12),(23,30000,20,600000,6,12),(25,15000,20,300000,2,13),(26,25000,10,250000,3,13),(28,25000,10,250000,3,14),(29,15000,10,150000,2,15),(30,30000,20,600000,6,15),(31,25000,20,500000,3,16),(32,20000,10,200000,4,16),(33,5000,50,250000,43,17),(34,5000,50,250000,43,18),(35,20000,10,200000,4,19);
 /*!40000 ALTER TABLE `detail_pengadaan` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_pengadaan_total` AFTER INSERT ON `detail_pengadaan` FOR EACH ROW BEGIN
+    DECLARE v_sub BIGINT DEFAULT 0;
+
+    SELECT IFNULL(SUM(sub_total), 0) INTO v_sub
+      FROM detail_pengadaan
+     WHERE idpengadaan = NEW.idpengadaan;
+
+    UPDATE pengadaan
+       SET subtotal_nilai = v_sub,
+           ppn            = fn_hitung_ppn(v_sub),
+           total_nilai    = v_sub + fn_hitung_ppn(v_sub)
+     WHERE idpengadaan = NEW.idpengadaan;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `detail_penjualan`
@@ -144,6 +227,58 @@ LOCK TABLES `detail_penjualan` WRITE;
 INSERT INTO `detail_penjualan` VALUES (1,39000,4,156000,1,6),(5,26000,6,156000,4,4),(6,39000,6,234000,4,6),(7,32500,10,325000,5,3),(8,32500,3,97500,6,3),(10,26000,20,520000,11,4),(11,32500,20,650000,12,3),(12,32500,20,650000,13,3),(13,26000,20,520000,14,4),(14,19500,20,390000,15,2),(15,10400,10,104000,16,1),(16,26000,10,260000,17,4),(17,39000,5,195000,18,6),(18,39000,15,585000,19,6),(19,32500,20,650000,20,3),(20,32500,20,650000,21,3),(21,32500,1,32500,22,3),(22,39000,10,390000,22,6),(24,32500,1,32500,23,3),(25,39000,10,390000,23,6),(27,32500,1,32500,24,3),(28,32500,1,32500,25,3),(29,32500,1,32500,26,3),(30,32500,20,650000,27,3),(31,30000,10,300000,28,3),(32,27500,8,220000,29,3),(33,22000,1,22000,29,4),(34,30000,15,450000,30,3),(35,36000,20,720000,30,6),(37,24000,9,216000,33,4);
 /*!40000 ALTER TABLE `detail_penjualan` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penjualan_total` AFTER INSERT ON `detail_penjualan` FOR EACH ROW BEGIN
+    DECLARE v_sub BIGINT DEFAULT 0;
+
+    SELECT IFNULL(SUM(subtotal), 0) INTO v_sub
+      FROM detail_penjualan
+     WHERE penjualan_idpenjualan = NEW.penjualan_idpenjualan;
+
+    UPDATE penjualan
+       SET subtotal_nilai = v_sub,
+           ppn            = fn_hitung_ppn(v_sub),
+           total_nilai    = v_sub + fn_hitung_ppn(v_sub)
+     WHERE idpenjualan = NEW.penjualan_idpenjualan;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_detail_penjualan_ai` AFTER INSERT ON `detail_penjualan` FOR EACH ROW BEGIN
+    DECLARE v_lama INT DEFAULT 0;
+
+    SELECT stock INTO v_lama FROM kartu_stok
+     WHERE idbarang = NEW.idbarang
+     ORDER BY created_at DESC, idkartu_stok DESC
+     LIMIT 1;
+
+    INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, stock, idtransaksi, idbarang)
+    VALUES ('J', 0, NEW.jumlah, v_lama - NEW.jumlah, NEW.penjualan_idpenjualan, NEW.idbarang);
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `detail_retur`
@@ -887,6 +1022,276 @@ INSERT INTO `vendor` VALUES (1,'Toko Kemasan Bunga Indah','N','A'),(2,'UD Pita d
 UNLOCK TABLES;
 
 --
+-- Dumping routines for database 'tokobunga'
+--
+/*!50003 DROP FUNCTION IF EXISTS `fn_harga_jual` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` FUNCTION `fn_harga_jual`(p_harga INT, p_persen DOUBLE) RETURNS int
+    NO SQL
+    DETERMINISTIC
+BEGIN
+    RETURN ROUND(p_harga * (1 + p_persen / 100));
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP FUNCTION IF EXISTS `fn_hitung_ppn` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` FUNCTION `fn_hitung_ppn`(p_subtotal BIGINT) RETURNS bigint
+    NO SQL
+    DETERMINISTIC
+BEGIN
+    RETURN ROUND(p_subtotal * 0.11);
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP FUNCTION IF EXISTS `fn_jumlah_diterima` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` FUNCTION `fn_jumlah_diterima`(p_idpengadaan BIGINT, p_idbarang INT) RETURNS int
+    READS SQL DATA
+BEGIN
+    DECLARE v_jumlah INT DEFAULT 0;
+
+    SELECT IFNULL(SUM(x.jumlah_terima), 0) INTO v_jumlah
+      FROM detail_penerimaan x
+      JOIN penerimaan r ON r.idpenerimaan = x.idpenerimaan
+     WHERE r.idpengadaan = p_idpengadaan
+       AND r.status = 'S'
+       AND x.barang_idbarang = p_idbarang;
+
+    RETURN v_jumlah;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP FUNCTION IF EXISTS `fn_stok_terakhir` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` FUNCTION `fn_stok_terakhir`(p_idbarang INT) RETURNS int
+    READS SQL DATA
+BEGIN
+    DECLARE v_stok INT DEFAULT 0;
+
+    SELECT stock INTO v_stok
+      FROM kartu_stok
+     WHERE idbarang = p_idbarang
+     ORDER BY created_at DESC, idkartu_stok DESC
+     LIMIT 1;
+
+    RETURN IFNULL(v_stok, 0);
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_aktifkan_margin` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_aktifkan_margin`(p_idmargin INT, p_iduser INT)
+BEGIN
+    UPDATE margin_penjualan SET status = 0 WHERE status = 1;
+    UPDATE margin_penjualan SET status = 1, iduser = p_iduser WHERE idmargin_penjualan = p_idmargin;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_batalkan_pengadaan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_batalkan_pengadaan`(p_idpengadaan BIGINT)
+BEGIN
+    UPDATE pengadaan SET status = 'B' WHERE idpengadaan = p_idpengadaan;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_buat_penerimaan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_buat_penerimaan`(p_iduser INT, p_idpengadaan BIGINT)
+BEGIN
+    INSERT INTO penerimaan (status, idpengadaan, iduser) VALUES ('S', p_idpengadaan, p_iduser);
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_buat_pengadaan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_buat_pengadaan`(p_iduser INT, p_idvendor INT)
+BEGIN
+    INSERT INTO pengadaan (user_iduser, vendor_idvendor) VALUES (p_iduser, p_idvendor);
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_buat_penjualan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_buat_penjualan`(p_iduser INT)
+BEGIN
+    DECLARE v_margin INT DEFAULT NULL;
+
+    SELECT MAX(idmargin_penjualan) INTO v_margin FROM v_katalog_jual;
+
+    INSERT INTO penjualan (iduser, idmargin_penjualan) VALUES (p_iduser, v_margin);
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_tambah_detail_penerimaan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_tambah_detail_penerimaan`(p_idpenerimaan BIGINT, p_idpengadaan BIGINT, p_idbarang INT, p_jumlah INT)
+BEGIN
+    INSERT INTO detail_penerimaan (idpenerimaan, barang_idbarang, jumlah_terima, harga_satuan_terima, sub_total_terima)
+    SELECT p_idpenerimaan, d.idbarang, p_jumlah, d.harga_satuan, d.harga_satuan * p_jumlah
+      FROM detail_pengadaan d
+     WHERE d.idpengadaan = p_idpengadaan
+       AND d.idbarang = p_idbarang;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_tambah_detail_pengadaan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_tambah_detail_pengadaan`(p_idpengadaan BIGINT, p_idbarang INT, p_jumlah INT)
+BEGIN
+    INSERT INTO detail_pengadaan (harga_satuan, jumlah, sub_total, idbarang, idpengadaan)
+    SELECT b.harga, p_jumlah, b.harga * p_jumlah, b.idbarang, p_idpengadaan
+      FROM barang b
+     WHERE b.idbarang = p_idbarang;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_tambah_detail_penjualan` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_tambah_detail_penjualan`(p_idpenjualan INT, p_idbarang INT, p_jumlah INT)
+BEGIN
+    INSERT INTO detail_penjualan (harga_satuan, jumlah, subtotal, penjualan_idpenjualan, idbarang)
+    SELECT k.harga, p_jumlah, k.harga * p_jumlah, p_idpenjualan, k.idbarang
+      FROM v_katalog_jual k
+     WHERE k.idbarang = p_idbarang;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+
+--
 -- Final view structure for view `v_barang`
 --
 
@@ -1327,4 +1732,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-06 13:03:09
+-- Dump completed on 2026-12-06 13:19:14
