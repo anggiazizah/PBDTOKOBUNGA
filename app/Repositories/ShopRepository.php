@@ -19,7 +19,7 @@ class ShopRepository
         return DB::select('SELECT * FROM v_katalog_jual ORDER BY nama');
     }
 
-    // Pengecekan ada di sini; database hanya menyimpan (sp_checkout) dan menjaga stok (CHECK chk_stock).
+    // Pengecekan ada di sini; database hanya menyimpan (sp_buat_penjualan dan sp_tambah_detail_penjualan) dan menjaga stok (CHECK chk_stock).
     public function checkout(int $userId, array $quantities): int
     {
         if ($quantities === []) {
@@ -48,9 +48,15 @@ class ShopRepository
 
         // Transaksi dipegang Laravel: kalau ada yang gagal, semuanya dibatalkan otomatis.
         return DB::transaction(function () use ($userId, $quantities) {
-            $rows = DB::select('CALL sp_checkout(?, ?)', [$userId, $this->daftar($quantities)]);
+            DB::statement('CALL sp_buat_penjualan(?)', [$userId]);
+            $id = (int) DB::select('SELECT LAST_INSERT_ID() AS id')[0]->id;
 
-            return (int) $rows[0]->idpenjualan;
+            ksort($quantities);
+            foreach ($quantities as $idBarang => $jumlah) {
+                DB::statement('CALL sp_tambah_detail_penjualan(?, ?, ?)', [$id, (int) $idBarang, (int) $jumlah]);
+            }
+
+            return $id;
         });
     }
 
@@ -80,18 +86,5 @@ class ShopRepository
             'SELECT * FROM v_penjualan_item WHERE penjualan_idpenjualan = ? ORDER BY iddetail_penjualan',
             [$id]
         );
-    }
-
-    // [idbarang => jumlah] menjadi teks '3:20,6:15' untuk parameter SP
-    private function daftar(array $quantities): string
-    {
-        ksort($quantities);
-
-        $pasang = [];
-        foreach ($quantities as $id => $qty) {
-            $pasang[] = (int) $id . ':' . (int) $qty;
-        }
-
-        return implode(',', $pasang);
     }
 }

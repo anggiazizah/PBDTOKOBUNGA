@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Repositories;
 
 use Illuminate\Support\Facades\DB;
@@ -54,22 +53,28 @@ class ProcurementRepository
             throw new \RuntimeException('Pilih minimal satu barang dengan jumlah lebih dari 0.');
         }
 
-        $vendorAktif = array_filter($this->activeVendors(), fn ($v) => (int) $v->idvendor === $vendorId);
+        $vendorAktif = array_filter($this->activeVendors(), fn($v) => (int) $v->idvendor === $vendorId);
         if ($vendorAktif === []) {
             throw new \RuntimeException('Pilih vendor yang aktif.');
         }
 
-        $aktif = array_map(fn ($b) => (int) $b->idbarang, $this->catalog());
+        $aktif = array_map(fn($b) => (int) $b->idbarang, $this->catalog());
         foreach (array_keys($quantities) as $id) {
-            if (!in_array((int) $id, $aktif, true)) {
+            if (! in_array((int) $id, $aktif, true)) {
                 throw new \RuntimeException('Ada barang yang tidak aktif lagi. Muat ulang halaman.');
             }
         }
 
         return DB::transaction(function () use ($userId, $vendorId, $quantities) {
-            $rows = DB::select('CALL sp_buat_pengadaan(?, ?, ?)', [$userId, $vendorId, $this->daftar($quantities)]);
+            DB::statement('CALL sp_buat_pengadaan(?, ?)', [$userId, $vendorId]);
+            $id = (int) DB::select('SELECT LAST_INSERT_ID() AS id')[0]->id;
 
-            return (int) $rows[0]->idpengadaan;
+            ksort($quantities);
+            foreach ($quantities as $idBarang => $jumlah) {
+                DB::statement('CALL sp_tambah_detail_pengadaan(?, ?, ?)', [$id, (int) $idBarang, (int) $jumlah]);
+            }
+
+            return $id;
         });
     }
 
@@ -125,9 +130,15 @@ class ProcurementRepository
         }
 
         return DB::transaction(function () use ($userId, $orderId, $quantities) {
-            $rows = DB::select('CALL sp_terima_barang(?, ?, ?)', [$userId, $orderId, $this->daftar($quantities)]);
+            DB::statement('CALL sp_buat_penerimaan(?, ?)', [$userId, $orderId]);
+            $id = (int) DB::select('SELECT LAST_INSERT_ID() AS id')[0]->id;
 
-            return (int) $rows[0]->idpenerimaan;
+            ksort($quantities);
+            foreach ($quantities as $idBarang => $jumlah) {
+                DB::statement('CALL sp_tambah_detail_penerimaan(?, ?, ?, ?)', [$id, $orderId, (int) $idBarang, (int) $jumlah]);
+            }
+
+            return $id;
         });
     }
 
@@ -149,18 +160,5 @@ class ProcurementRepository
             'SELECT * FROM v_penerimaan_item WHERE idpenerimaan = ? ORDER BY iddetail_penerimaan',
             [$id]
         );
-    }
-
-    // [idbarang => jumlah] menjadi teks '3:20,6:15' untuk parameter SP
-    private function daftar(array $quantities): string
-    {
-        ksort($quantities);
-
-        $pasang = [];
-        foreach ($quantities as $id => $qty) {
-            $pasang[] = (int) $id . ':' . (int) $qty;
-        }
-
-        return implode(',', $pasang);
     }
 }
